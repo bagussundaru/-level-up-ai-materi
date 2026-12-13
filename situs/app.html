@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level Up AI di HP (mockup)</title>
+<meta name="description" content="Mockup aplikasi HP Level Up AI by Digiterra8: beranda, peta level, modul, kuis, dan profil.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1020">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B1020}
+a{color:#3DFFA2}a:hover{color:#8FFFC9}
+button{font-family:inherit;cursor:pointer}
+.lu-scroll::-webkit-scrollbar{width:0}
+.lu-banner{background:#FFC83D;color:#0B1020;font:600 13px/1.4 Inter,system-ui,sans-serif;text-align:center;padding:6px 12px}
+.lu-banner a{color:#0B1020}
+.lu-wrap{min-height:calc(100vh - 32px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 12px;box-sizing:border-box}
+.lu-wrap>p{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;color:#AAB3CC;text-align:center}
+#app>div{border-radius:28px;border:1px solid #26304D;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+@media (max-width:500px){
+ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+ .lu-wrap{flex:1;min-height:0;padding:0;gap:0;display:block}
+ .lu-wrap>p{display:none}
+ #app{height:100%}
+ #app>div{width:100%!important;height:100%!important;border-radius:0;border:0;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<div class="lu-banner" role="note">Purwarupa (mockup). Pendaftaran belum dibuka. Nama peserta, umur, XP, dan badge adalah contoh fiktif.</div>
+<main class="lu-wrap">
+<p><a href="index.html">Kembali ke halaman depan</a> · Tampilan HP, bisa diklik.</p>
+<div id="app"></div>
+</main>
+<template id="dc-template">
+<div style="width: 360px; height: 780px; box-sizing: border-box; background: #0B1020; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+<sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+<div class="lu-scroll" style="flex: 1; overflow-y: auto; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 16px">Level Up <span style="color: #3DFFA2">AI</span></div>
+    <div style="font-size: 12px; color: #AAB3CC">by Digiterra8</div>
+  </div>
+  <div style="position: relative; height: 150px; border-radius: 20px; background: #141A2E; border: 1px solid #26304D; overflow: hidden">
+    <svg aria-hidden="true" width="360" height="150" viewBox="0 0 360 150" style="position: absolute; inset: 0">
+      <circle cx="290" cy="40" r="70" fill="none" stroke="#8B5CF6" stroke-width="2"></circle>
+      <circle cx="290" cy="40" r="42" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-dasharray="4 6"></circle>
+      <path d="M20 120 L70 120 L70 96 L120 96 L120 72 L170 72 L170 48 L220 48" fill="none" stroke="#3DFFA2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="220" cy="48" r="8" fill="#FFC83D"></circle>
+    </svg>
+    <div style="position: absolute; left: 16px; bottom: 14px; font-size: 12px; font-weight: 600; color: #0B1020; background: #FFC83D; padding: 4px 10px; border-radius: 999px">Level 1 sampai 6</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; line-height: 1.12; font-weight: 700">Belajar AI gratis, langsung dari HP-mu.</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #C9D0E3">Kenalan dengan Claude, Gemini, dan Antigravity. Modul 8 sampai 10 menit, ada kuis, misi, dan badge.</p>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <button onClick="{{ goHome }}" style="height: 52px; border: 0; border-radius: 14px; background: #3DFFA2; color: #0B1020; font-size: 16px; font-weight: 700">Daftar gratis</button>
+    <button onClick="{{ goPeta }}" style="height: 48px; border: 1px solid #3DFFA2; border-radius: 14px; background: transparent; color: #3DFFA2; font-size: 15px; font-weight: 600">Lihat peta level</button>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 14px; padding: 12px 10px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #3DFFA2">30</div>
+      <div style="font-size: 12px; color: #AAB3CC; line-height: 1.35">modul di 6 level</div>
+    </div>
+    <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 14px; padding: 12px 10px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #FFC83D">13+</div>
+      <div style="font-size: 12px; color: #AAB3CC; line-height: 1.35">boleh ikut mulai 13 tahun</div>
+    </div>
+    <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 14px; padding: 12px 10px">
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: #A78BFA">Rp0</div>
+      <div style="font-size: 12px; color: #AAB3CC; line-height: 1.35">pakai akun gratis</div>
+    </div>
+  </div>
+  <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 13px; font-weight: 700; color: #FFC83D">Umur 13 sampai 17?</div>
+    <div style="font-size: 13px; line-height: 1.5; color: #C9D0E3">Kamu tetap bisa ikut. Latihanmu pakai Gemini. Claude khusus 18 tahun ke atas.</div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ false }}">
+<div class="lu-scroll" style="flex: 1; overflow-y: auto; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div>
+      <div style="font-size: 13px; color: #AAB3CC">Halo,</div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700">Rara (contoh)</div>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <div style="font-size: 12px; font-weight: 700; color: #0B1020; background: #FFC83D; padding: 6px 10px; border-radius: 999px">{{ xp }} XP</div>
+      <div style="font-size: 12px; font-weight: 700; color: #0B1020; background: #3DFFA2; padding: 6px 10px; border-radius: 999px">3 hari</div>
+    </div>
+  </div>
+  <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+    <div style="font-size: 12px; font-weight: 600; color: #A78BFA; letter-spacing: 0.04em">LANJUTKAN BELAJAR</div>
+    <div style="font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; line-height: 1.25">1.4 AI salah? Cara mengenali halusinasi</div>
+    <div style="font-size: 13px; color: #AAB3CC">Level 1 Fondasi · 9 menit</div>
+    <div style="height: 8px; background: #26304D; border-radius: 999px; overflow: hidden">
+      <div style="width: {{ levelPct }}; height: 8px; background: #3DFFA2"></div>
+    </div>
+    <div style="font-size: 12px; color: #C9D0E3">Level 1: {{ doneCount }} dari 5 modul selesai</div>
+    <button onClick="{{ goModul }}" style="height: 48px; border: 0; border-radius: 12px; background: #3DFFA2; color: #0B1020; font-size: 15px; font-weight: 700">Buka modul</button>
+  </div>
+  <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 16px; padding: 14px; display: flex; gap: 12px; align-items: flex-start">
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"></path></svg>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <div style="font-size: 14px; font-weight: 700">Tantangan minggu ini</div>
+      <div style="font-size: 13px; line-height: 1.5; color: #C9D0E3">Minta AI menjelaskan dirinya dalam pantun 4 baris. Bagikan dengan tagar #Level1AI.</div>
+    </div>
+  </div>
+  <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 14px; font-weight: 700">Jalur belajarmu: {{ pathName }}</div>
+    <div style="font-size: 13px; line-height: 1.5; color: #C9D0E3">{{ pathNote }}</div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPeta }}" hint-placeholder-val="{{ false }}">
+<div class="lu-scroll" style="flex: 1; overflow-y: auto; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 12px">
+  <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px">Peta level</h2>
+  <div style="font-size: 13px; color: #AAB3CC; line-height: 1.45">Level 1 sampai 3 untuk umum. Level 4 sampai 6 untuk developer.</div>
+  <sc-for list="{{ levels }}" as="lv" hint-placeholder-count="6">
+    <div style="background: #141A2E; border: 1px solid {{ lv.border }}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 12px">
+        <div style="width: 40px; height: 40px; flex: none; border-radius: 12px; background: {{ lv.badgeBg }}; color: {{ lv.badgeFg }}; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">{{ lv.no }}</div>
+        <div style="flex: 1; min-width: 0">
+          <div style="font-size: 15px; font-weight: 700">{{ lv.nama }}</div>
+          <div style="font-size: 12px; color: #AAB3CC">{{ lv.untuk }}</div>
+        </div>
+        <div style="font-size: 11px; font-weight: 700; color: {{ lv.statusFg }}; border: 1px solid {{ lv.statusFg }}; border-radius: 999px; padding: 3px 8px; white-space: nowrap">{{ lv.status }}</div>
+      </div>
+      <div style="font-size: 13px; line-height: 1.45; color: #C9D0E3">{{ lv.ringkas }}</div>
+      <sc-if value="{{ lv.open }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+          <sc-for list="{{ lv.mods }}" as="m" hint-placeholder-count="5">
+            <div style="display: flex; align-items: center; gap: 10px; background: #0B1020; border-radius: 12px; padding: 10px">
+              <div style="font-size: 12px; font-weight: 700; color: {{ m.dot }}; width: 26px">{{ m.kode }}</div>
+              <div style="flex: 1; min-width: 0; font-size: 13px; line-height: 1.35">{{ m.judul }}</div>
+              <div style="font-size: 11px; color: {{ m.dot }}; white-space: nowrap">{{ m.status }}</div>
+            </div>
+          </sc-for>
+          <button onClick="{{ goModul }}" style="height: 44px; border: 0; border-radius: 12px; background: #3DFFA2; color: #0B1020; font-size: 14px; font-weight: 700">Lanjut modul 1.4</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isModul }}" hint-placeholder-val="{{ false }}">
+<div class="lu-scroll" style="flex: 1; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <button onClick="{{ goPeta }}" style="height: 36px; padding: 0 12px; border: 1px solid #26304D; border-radius: 10px; background: transparent; color: #C9D0E3; font-size: 13px">Kembali</button>
+    <div style="font-size: 12px; color: #AAB3CC">Modul 1.4 · 9 menit</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <div style="height: 6px; background: #26304D; border-radius: 999px; overflow: hidden"><div style="width: 60%; height: 6px; background: #3DFFA2"></div></div>
+    <div style="font-size: 12px; color: #AAB3CC">Bagian 3 dari 5: Konsep inti</div>
+  </div>
+  <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.2">AI salah? Cara mengenali halusinasi</h2>
+  <div style="background: #141A2E; border-radius: 14px; padding: 14px; font-size: 14px; line-height: 1.55; color: #E3E7F2">Kamu minta AI daftar buku referensi buat tugas sekolah. Jawabannya rapi, lengkap dengan nama penulis dan tahun terbit. Waktu dicari di perpustakaan, dua bukunya ternyata tidak pernah ada. Itulah halusinasi.</div>
+  <div style="font-size: 15px; font-weight: 700">Halusinasi = salah, tapi yakin.</div>
+  <div style="font-size: 14px; line-height: 1.55; color: #C9D0E3">AI menyusun kata yang paling masuk akal secara bahasa. Kalimat yang masuk akal secara bahasa belum tentu benar secara fakta.</div>
+  <div style="font-size: 13px; font-weight: 700; color: #FFC83D">5 zona rawan</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px">
+    <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #FFC83D; color: #FFC83D">Angka dan tanggal</span>
+    <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #FFC83D; color: #FFC83D">Kejadian baru</span>
+    <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #FFC83D; color: #FFC83D">Hal lokal</span>
+    <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #FFC83D; color: #FFC83D">Sumber dan kutipan</span>
+    <span style="font-size: 12px; padding: 6px 10px; border-radius: 999px; border: 1px solid #FFC83D; color: #FFC83D">Kesehatan, hukum, uang</span>
+  </div>
+  <div style="font-size: 13px; font-weight: 700; color: #3DFFA2">4 trik anti-halusinasi</div>
+  <ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #E3E7F2; display: flex; flex-direction: column; gap: 4px">
+    <li>Kasih bahannya: tempel teks aslinya.</li>
+    <li>Izinkan AI bilang "tidak tahu".</li>
+    <li>Minta sumber, lalu buka sendiri.</li>
+    <li>Cek silang ke AI lain atau situs resmi.</li>
+  </ol>
+  <div style="background: #141A2E; border: 1px solid #8B5CF6; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-size: 12px; font-weight: 700; color: #A78BFA; letter-spacing: 0.04em">PRAKTIK LANGSUNG</div>
+    <div style="font-size: 14px; line-height: 1.5">{{ practiceNote }}</div>
+    <div style="font-size: 13px; line-height: 1.5; color: #C9D0E3">Tanyakan sesuatu yang sangat lokal tentang daerahmu, lalu ulangi dengan tambahan: "Kalau kamu tidak yakin, bilang tidak tahu."</div>
+  </div>
+  <button onClick="{{ goKuis }}" style="height: 50px; border: 0; border-radius: 14px; background: #3DFFA2; color: #0B1020; font-size: 15px; font-weight: 700">Mulai kuis (4 soal)</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isKuis }}" hint-placeholder-val="{{ false }}">
+<div class="lu-scroll" style="flex: 1; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+  <sc-if value="{{ quizRunning }}" hint-placeholder-val="{{ true }}">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <div style="font-size: 12px; font-weight: 700; color: #A78BFA; letter-spacing: 0.04em">KUIS MODUL 1.4</div>
+        <div style="font-size: 12px; color: #AAB3CC">Soal {{ qNo }} dari 4</div>
+      </div>
+      <div style="height: 6px; background: #26304D; border-radius: 999px; overflow: hidden"><div style="width: {{ qPct }}; height: 6px; background: #8B5CF6"></div></div>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; line-height: 1.3">{{ q.text }}</h2>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ options }}" as="o" hint-placeholder-count="4">
+          <button onClick="{{ o.pick }}" style="text-align: left; min-height: 52px; padding: 12px; border-radius: 14px; border: 2px solid {{ o.border }}; background: {{ o.bg }}; color: #FFFFFF; font-size: 14px; line-height: 1.4; display: flex; gap: 10px; align-items: center">
+            <span style="width: 28px; height: 28px; flex: none; border-radius: 8px; background: #26304D; display: flex; align-items: center; justify-content: center; font-weight: 700">{{ o.letter }}</span>
+            <span style="flex: 1">{{ o.text }}</span>
+            <span style="font-size: 11px; font-weight: 700; color: #0B1020; background: {{ o.tagBg }}; border-radius: 999px; padding: {{ o.tagPad }}">{{ o.tag }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ checked }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #141A2E; border: 1px solid {{ fbColor }}; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+          <div style="font-size: 15px; font-weight: 700; color: {{ fbColor }}">{{ fbTitle }}</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #E3E7F2">{{ q.why }}</div>
+        </div>
+      </sc-if>
+      <button onClick="{{ mainAction }}" style="height: 50px; border: 0; border-radius: 14px; background: {{ mainBg }}; color: {{ mainFg }}; font-size: 15px; font-weight: 700">{{ mainLabel }}</button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ quizDone }}" hint-placeholder-val="{{ false }}">
+    <div style="display: flex; flex-direction: column; gap: 16px; align-items: center; text-align: center; padding-top: 24px">
+      <svg role="img" aria-label="Badge Pemburu Halu" width="120" height="120" viewBox="0 0 120 120">
+        <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="#141A2E" stroke="#FFC83D" stroke-width="4"></polygon>
+        <circle cx="60" cy="56" r="20" fill="none" stroke="#3DFFA2" stroke-width="4"></circle>
+        <path d="M74 70 L88 84" stroke="#3DFFA2" stroke-width="6" stroke-linecap="round"></path>
+      </svg>
+      <div style="font-size: 13px; font-weight: 700; color: #FFC83D; letter-spacing: 0.04em">BADGE BARU</div>
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px">Pemburu Halu</h2>
+      <div style="font-size: 15px; color: #C9D0E3">Skor {{ score }} dari 4 · +{{ gain }} XP</div>
+      <div style="display: flex; flex-direction: column; gap: 10px; width: 100%">
+        <button onClick="{{ goProfil }}" style="height: 50px; border: 0; border-radius: 14px; background: #3DFFA2; color: #0B1020; font-size: 15px; font-weight: 700">Lihat profil</button>
+        <button onClick="{{ resetQuiz }}" style="height: 46px; border: 1px solid #26304D; border-radius: 14px; background: transparent; color: #C9D0E3; font-size: 14px">Ulangi kuis</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ isProfil }}" hint-placeholder-val="{{ false }}">
+<div class="lu-scroll" style="flex: 1; overflow-y: auto; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; align-items: center; gap: 14px">
+    <div style="width: 60px; height: 60px; border-radius: 18px; background: #8B5CF6; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700">R</div>
+    <div>
+      <div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700">Rara (contoh)</div>
+      <div style="font-size: 13px; color: #AAB3CC">Peserta fiktif · {{ ageLabel }}</div>
+    </div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #141A2E; border-radius: 14px; padding: 12px; text-align: center"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #FFC83D">{{ xp }}</div><div style="font-size: 12px; color: #AAB3CC">XP</div></div>
+    <div style="background: #141A2E; border-radius: 14px; padding: 12px; text-align: center"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #3DFFA2">{{ doneCount }}/5</div><div style="font-size: 12px; color: #AAB3CC">Level 1</div></div>
+    <div style="background: #141A2E; border-radius: 14px; padding: 12px; text-align: center"><div style="font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; color: #A78BFA">{{ badgeCount }}</div><div style="font-size: 12px; color: #AAB3CC">badge</div></div>
+  </div>
+  <div style="background: #141A2E; border: 1px solid #26304D; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 14px; font-weight: 700">Umur (untuk jalur belajar)</div>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button onClick="{{ setMinor }}" style="height: 44px; border-radius: 12px; border: 2px solid {{ minorBorder }}; background: {{ minorBg }}; color: {{ minorFg }}; font-size: 14px; font-weight: 700">13 sampai 17</button>
+      <button onClick="{{ setAdult }}" style="height: 44px; border-radius: 12px; border: 2px solid {{ adultBorder }}; background: {{ adultBg }}; color: {{ adultFg }}; font-size: 14px; font-weight: 700">18 ke atas</button>
+    </div>
+    <div style="font-size: 13px; line-height: 1.5; color: #C9D0E3">{{ pathNote }}</div>
+  </div>
+  <div style="font-size: 15px; font-weight: 700">Badge</div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <sc-for list="{{ badges }}" as="b" hint-placeholder-count="6">
+      <div style="background: #141A2E; border: 1px solid {{ b.border }}; border-radius: 14px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+        <div style="width: 36px; height: 36px; border-radius: 10px; background: {{ b.bg }}; color: #0B1020; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">{{ b.mark }}</div>
+        <div style="font-size: 12px; line-height: 1.3; color: {{ b.fg }}">{{ b.name }}</div>
+        <div style="font-size: 11px; color: #AAB3CC">{{ b.state }}</div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showNav }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Menu utama" style="flex: none; height: 68px; border-top: 1px solid #26304D; background: #0E1428; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+  <button onClick="{{ goHome }}" style="border: 0; background: transparent; color: {{ navHome }}; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Beranda</button>
+  <button onClick="{{ goPeta }}" style="border: 0; background: transparent; color: {{ navPeta }}; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14M15 6v14"></path></svg>Peta</button>
+  <button onClick="{{ goModul }}" style="border: 0; background: transparent; color: {{ navModul }}; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19V5"></path></svg>Modul</button>
+  <button onClick="{{ goKuis }}" style="border: 0; background: transparent; color: {{ navKuis }}; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M8 12l3 3 5-6"></path></svg>Kuis</button>
+  <button onClick="{{ goProfil }}" style="border: 0; background: transparent; color: {{ navProfil }}; font-size: 11px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>Profil</button>
+</nav>
+</sc-if>
+</div>
+</template>
+<script type="text/plain" id="dc-logic">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'landing', minor: true, xp: 340, qi: 0, picked: null, checked: false, score: 0, quizDone: false, gain: 0 };
+  }
+  renderVals() {
+    const s = this.state;
+    const go = (screen) => () => this.setState({ screen });
+    const G = '#3DFFA2', Y = '#FFC83D', P = '#A78BFA', M = '#AAB3CC', D = '#0B1020', L = '#26304D';
+    const quiz = [
+      { text: 'Halusinasi AI artinya...', opts: ['AI menolak menjawab', 'AI memberi info salah atau karangan dengan nada yakin', 'AI menjawab lambat', 'AI kehabisan kuota'], key: 1, why: 'Halusinasi adalah info salah yang disampaikan dengan meyakinkan.' },
+      { text: 'Pertanyaan mana yang paling rawan halusinasi?', opts: ['"Buatkan 5 ide nama warung kopi"', '"Rapikan paragraf yang aku tempel ini"', '"Berapa jumlah penduduk desaku tahun lalu?"', '"Buat pantun tentang hujan"'], key: 2, why: 'Angka spesifik tentang hal lokal adalah zona rawan.' },
+      { text: 'Cara paling ampuh agar AI menjelaskan isi sebuah peraturan dengan tepat adalah...', opts: ['bertanya berulang-ulang', 'menempelkan teks peraturannya lalu minta penjelasan', 'menulis dengan huruf kapital', 'memakai banyak emoji'], key: 1, why: 'AI jauh lebih akurat kalau bahannya ada di depan mata.' },
+      { text: 'AI memberi tautan sumber. Yang sebaiknya kamu lakukan...', opts: ['langsung percaya', 'membuka tautan dan memastikan isinya mendukung jawaban', 'mengabaikannya', 'membagikannya ke grup'], key: 1, why: 'Tautan bisa salah atau tidak mendukung jawaban. Selalu buka dan baca.' }
+    ];
+    const q = quiz[s.qi];
+    const letters = ['a', 'b', 'c', 'd'];
+    const options = q.opts.map((text, i) => {
+      const isKey = i === q.key, isPicked = s.picked === i;
+      let border = L, bg = '#141A2E', tag = '', tagBg = 'transparent', tagPad = '0';
+      if (!s.checked && isPicked) { border = P; bg = '#1E1A3A'; }
+      if (s.checked && isKey) { border = G; tag = 'Jawaban benar'; tagBg = G; tagPad = '3px 8px'; }
+      if (s.checked && isPicked && !isKey) { border = Y; tag = 'Pilihanmu'; tagBg = Y; tagPad = '3px 8px'; }
+      return { letter: letters[i], text, border, bg, tag, tagBg, tagPad, pick: () => { if (!this.state.checked) this.setState({ picked: i }); } };
+    });
+    const right = s.checked && s.picked === q.key;
+    const last = s.qi === quiz.length - 1;
+    let mainLabel = 'Cek jawaban', mainBg = '#26304D', mainFg = M, mainAction = () => {};
+    if (!s.checked && s.picked !== null) {
+      mainBg = G; mainFg = D;
+      mainAction = () => this.setState({ checked: true, score: this.state.score + (this.state.picked === q.key ? 1 : 0) });
+    }
+    if (s.checked) {
+      mainBg = G; mainFg = D; mainLabel = last ? 'Lihat hasil' : 'Soal berikutnya';
+      mainAction = () => {
+        if (last) {
+          const gain = this.state.score * 25;
+          this.setState({ quizDone: true, gain, xp: this.state.xp + gain });
+        } else {
+          this.setState({ qi: this.state.qi + 1, picked: null, checked: false });
+        }
+      };
+    }
+    const doneCount = s.quizDone ? 4 : 3;
+    const modStatus = (i) => (i < doneCount ? ['Selesai', G] : i === doneCount ? ['Sekarang', Y] : ['Belum', M]);
+    const modsRaw = [['1.1', 'AI itu apa sih? (dan apa yang bukan AI)'], ['1.2', 'Bikin akun dan obrolan pertama di Claude dan Gemini'], ['1.3', 'Aman pakai AI: data pribadi, hoaks, dan cek fakta'], ['1.4', 'AI salah? Cara mengenali halusinasi'], ['1.5', 'Misi Level 1: adu jawaban dua AI']];
+    const mods = modsRaw.map(([kode, judul], i) => { const [status, dot] = modStatus(i); return { kode, judul, status, dot }; });
+    const lvRaw = [
+      ['1', 'Fondasi', 'Semua orang, mulai 13 tahun', 'Paham cara kerja AI, bikin akun, aman dari hoaks dan kebocoran data, dan bisa mengecek jawaban AI.'],
+      ['2', 'Pengguna Efektif', 'Pelajar, mahasiswa, UMKM, pekerja kantoran', 'Menulis prompt terstruktur, memperbaiki jawaban, kerja dengan dokumen, riset dengan cek sumber, dan punya asisten pribadi.'],
+      ['3', 'Produktivitas & Otomasi', 'Profesional, mahasiswa tingkat akhir, admin UMKM', 'Menyambungkan AI ke aplikasi sehari-hari, memakai dan menulis Agent Skills, membuat dokumen, dan merancang alur kerja otomatis.'],
+      ['4', 'AI Coding Agent', 'Developer dan power user', 'Membangun aplikasi web dengan Antigravity, meninjau hasil agent, dan membuat MCP server pertama.'],
+      ['5', 'Membangun Agent', 'Developer', 'Memanggil Gemini API, tool use, membangun agent, RAG, memori, dan evaluasi.'],
+      ['6', 'Profesional & Produksi', 'Peserta lanjut', 'Keamanan agent, biaya dan performa, harness agent, tata kelola AI, dan capstone.']
+    ];
+    const levels = lvRaw.map(([no, nama, untuk, ringkas], i) => {
+      const active = i === 0;
+      return { no, nama, untuk, ringkas, open: active, mods: active ? mods : [],
+        status: active ? doneCount + '/5' : (i === 1 ? 'Berikutnya' : 'Terkunci'),
+        statusFg: active ? G : (i === 1 ? Y : M),
+        border: active ? G : L,
+        badgeBg: active ? G : (i >= 3 ? '#8B5CF6' : L),
+        badgeFg: active ? D : '#FFFFFF' };
+    });
+    const badgeRaw = [['Langkah Pertama', 'L1', true], ['Anti Hoaks', 'AH', true], ['Pemburu Halu', 'PH', s.quizDone], ['Juri Adil', 'JA', false], ['Lulus Level 1', '1', false], ['Jago Prompt', 'P', false]];
+    const badges = badgeRaw.map(([name, mark, got]) => ({ name, mark, state: got ? 'Didapat' : 'Terkunci', bg: got ? Y : L, fg: got ? '#FFFFFF' : M, border: got ? Y : L }));
+    const minor = s.minor;
+    const nav = (k) => (s.screen === k ? G : M);
+    return {
+      isLanding: s.screen === 'landing', isHome: s.screen === 'home', isPeta: s.screen === 'peta', isModul: s.screen === 'modul', isKuis: s.screen === 'kuis', isProfil: s.screen === 'profil',
+      showNav: s.screen !== 'landing',
+      goHome: go('home'), goPeta: go('peta'), goModul: go('modul'), goKuis: go('kuis'), goProfil: go('profil'),
+      navHome: nav('home'), navPeta: nav('peta'), navModul: nav('modul'), navKuis: nav('kuis'), navProfil: nav('profil'),
+      xp: s.xp, doneCount, levelPct: (doneCount * 20) + '%', levels, mods, badges,
+      badgeCount: badges.filter((b) => b.state === 'Didapat').length,
+      pathName: minor ? 'Gemini (13-17 tahun)' : 'Claude dan Gemini (18+)',
+      pathNote: minor ? 'Latihanmu pakai Gemini (gemini.google.com). Claude khusus 18 tahun ke atas, jadi bagian Claude cukup kamu baca dulu.' : 'Kamu boleh latihan di Claude dan Gemini, lalu bandingkan jawabannya.',
+      practiceNote: minor ? 'Kerjakan di Gemini (gemini.google.com).' : 'Kerjakan di Gemini atau claude.ai.',
+      ageLabel: minor ? '16 tahun (contoh)' : '24 tahun (contoh)',
+      setMinor: () => this.setState({ minor: true }), setAdult: () => this.setState({ minor: false }),
+      minorBorder: minor ? G : L, minorBg: minor ? G : 'transparent', minorFg: minor ? D : '#C9D0E3',
+      adultBorder: minor ? L : G, adultBg: minor ? 'transparent' : G, adultFg: minor ? '#C9D0E3' : D,
+      q, options, qNo: s.qi + 1, qPct: ((s.qi + 1) * 25) + '%',
+      checked: s.checked, fbColor: right ? G : Y, fbTitle: right ? 'Benar!' : 'Belum tepat. Kuncinya ' + letters[q.key] + '.',
+      mainLabel, mainBg, mainFg, mainAction,
+      quizRunning: !s.quizDone, quizDone: s.quizDone, score: s.score, gain: s.gain,
+      resetQuiz: () => this.setState({ qi: 0, picked: null, checked: false, score: 0, quizDone: false, xp: this.state.xp - this.state.gain, gain: 0 })
+    };
+  }
+}
+</script>
+<script src="dc-lite.js"></script>
+<script>DCLite.mount({template:'dc-template', root:'app', logic:'dc-logic'});</script>
+<noscript><p style="color:#fff;padding:24px;font-family:sans-serif">Halaman ini butuh JavaScript untuk menampilkan mockup.</p></noscript>
+</body>
+</html>
