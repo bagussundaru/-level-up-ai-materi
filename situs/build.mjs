@@ -1,0 +1,466 @@
+// Build situs LMS Level Up AI dari Markdown di folder materi/.
+// Tanpa dependency: cukup Node 18 ke atas. Jalankan dari folder situs/:
+//   node build.mjs            -> menulis situs/dist
+//   node build.mjs --strict   -> gagal kalau ada modul yang kuisnya tidak terbaca
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync, copyFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const MATERI = join(HERE, '..', 'materi');
+const SRC = join(HERE, 'src');
+const OUT = join(HERE, 'dist');
+const STRICT = process.argv.includes('--strict');
+const warnings = [];
+const warn = (m) => { warnings.push(m); console.warn('PERINGATAN: ' + m); };
+
+// ---------- Markdown kecil (cukup untuk format modul di repo ini) ----------
+export function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function safeUrl(u) {
+  const t = u.trim();
+  if (/^(https?:|mailto:)/i.test(t) || /^[#/.]/.test(t)) return t;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(t)) return '#'; // tolak javascript: dll.
+  return t;
+}
+export function inline(src) {
+  const codes = [];
+  let s = src.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = esc(s);
+  const links = [];
+  s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, url) => {
+    const href = safeUrl(url.replace(/&amp;/g, '&'));
+    const ext = /^https?:/i.test(href);
+    links.push({ href, ext });
+    return `\u0001${links.length - 1}\u0001${text}\u0002`;
+  });
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, '$1<em>$2</em>');
+  s = s.replace(/(^|[^\w])_([^_\s][^_]*)_(?!\w)/g, '$1<em>$2</em>');
+  s = s.replace(/\u0001(\d+)\u0001([^\u0002]*)\u0002/g, (_, i, text) => {
+    const l = links[+i];
+    return `<a href="${esc(l.href)}"${l.ext ? ' rel="noopener"' : ''}>${text}</a>${l.ext ? '<span class="sr-only"> (situs luar)</span>' : ''}`;
+  });
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
+  return s;
+}
+
+export function markdown(md) {
+  const lines = md.replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  let i = 0;
+  const isBlockStart = (l) => /^(#{1,6}\s|```|>|\s*([-*]|\d+\.)\s|\|)/.test(l) || /^-{3,}\s*$/.test(l);
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+    let m;
+    if (line.startsWith('```')) {
+      const buf = []; i++;
+      while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]);
+      i++;
+      out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`);
+      continue;
+    }
+    if ((m = line.match(/^(#{1,6})\s+(.*)$/))) {
+      const lv = m[1].length;
+      out.push(`<h${lv} id="${slug(m[2])}">${inline(m[2])}</h${lv}>`);
+      i++; continue;
+    }
+    if (/^-{3,}\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+    if (line.startsWith('>')) {
+      const buf = [];
+      while (i < lines.length && lines[i].startsWith('>')) buf.push(lines[i++].replace(/^>\s?/, ''));
+      out.push(`<blockquote>${markdown(buf.join('\n'))}</blockquote>`);
+      continue;
+    }
+    if (line.startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].startsWith('|')) rows.push(lines[i++]);
+      const cells = (r) => r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const head = cells(rows[0]);
+      const body = rows.slice(rows[1] && /^\|?\s*:?-{3,}/.test(rows[1]) ? 2 : 1).map(cells);
+      out.push('<div class="tabel"><table><thead><tr>' + head.map((c) => `<th scope="col">${inline(c)}</th>`).join('') +
+        '</tr></thead><tbody>' + body.map((r) => '<tr>' + r.map((c) => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') +
+        '</tbody></table></div>');
+      continue;
+    }
+    if (/^\s*([-*]|\d+\.)\s/.test(line)) {
+      const block = [];
+      while (i < lines.length && lines[i].trim() && (/^\s*([-*]|\d+\.)\s/.test(lines[i]) || /^\s{2,}\S/.test(lines[i]))) block.push(lines[i++]);
+      out.push(list(block));
+      continue;
+    }
+    const buf = [];
+    while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) buf.push(lines[i++].trim());
+    if (!buf.length) { buf.push(lines[i++].trim()); }
+    out.push(`<p>${inline(buf.join(' '))}</p>`);
+  }
+  return out.join('\n');
+}
+function list(block) {
+  const indent = (l) => l.match(/^\s*/)[0].length;
+  const base = indent(block[0]);
+  const ordered = /^\s*\d+\./.test(block[0]);
+  const items = [];
+  for (const l of block) {
+    const m = l.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
+    if (m && m[1].length <= base) items.push({ text: [m[3]], sub: [] });
+    else if (items.length) {
+      const it = items[items.length - 1];
+      if (m || it.sub.length) it.sub.push(l); else it.text.push(l.trim());
+    }
+  }
+  const tag = ordered ? 'ol' : 'ul';
+  return `<${tag}>` + items.map((it) => `<li>${inline(it.text.join(' '))}${it.sub.length ? list(it.sub) : ''}</li>`).join('') + `</${tag}>`;
+}
+export function slug(s) {
+  return String(s).toLowerCase().replace(/\*|`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bagian';
+}
+
+// ---------- Frontmatter, bagian, dan kuis ----------
+export function frontmatter(text) {
+  const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (!m) return { data: {}, body: text };
+  const data = {};
+  for (const line of m[1].split('\n')) {
+    const kv = line.match(/^([\w-]+):\s*(.*)$/);
+    if (!kv) continue;
+    let v = kv[2].trim();
+    if (/^".*"$|^'.*'$/.test(v)) v = v.slice(1, -1);
+    data[kv[1]] = /^\d+$/.test(v) ? Number(v) : v;
+  }
+  return { data, body: text.slice(m[0].length) };
+}
+export function sections(body) {
+  // Pisahkan pada heading level 2. Bagian pertama = judul + hook.
+  const parts = [];
+  let cur = { title: null, lines: [] };
+  for (const line of body.split('\n')) {
+    const m = line.match(/^##\s+(.*)$/);
+    if (m) { parts.push(cur); cur = { title: m[1].trim(), lines: [] }; } else cur.lines.push(line);
+  }
+  parts.push(cur);
+  return parts.map((p) => ({ title: p.title, md: p.lines.join('\n') }));
+}
+export function parseQuiz(md) {
+  const qs = [];
+  let cur = null;
+  for (const raw of md.split('\n')) {
+    const line = raw.trimEnd();
+    if (!line.trim()) continue;
+    let m;
+    if ((m = line.match(/^\d+\.\s+(.*)$/))) { cur = { q: m[1].trim(), rest: [] }; qs.push(cur); continue; }
+    if (cur) cur.rest.push(line.trim());
+  }
+  const parsed = [];
+  for (const q of qs) {
+    const keyIdx = q.rest.findIndex((l) => /^\*\*Kunci:/i.test(l));
+    if (keyIdx < 0) return null;
+    const km = q.rest[keyIdx].match(/^\*\*Kunci:\s*([a-z])\.?\*\*\s*(.*)$/i);
+    if (!km) return null;
+    const optText = q.rest.slice(0, keyIdx).join(' ');
+    const opts = [];
+    const re = /(?:^|\s)([a-f])\)\s+/g;
+    let mm; const marks = [];
+    while ((mm = re.exec(optText))) marks.push({ k: mm[1], start: mm.index + mm[0].length, at: mm.index });
+    for (let j = 0; j < marks.length; j++) {
+      opts.push({ k: marks[j].k, t: optText.slice(marks[j].start, j + 1 < marks.length ? marks[j + 1].at : undefined).trim() });
+    }
+    const jawab = opts.findIndex((o) => o.k === km[1].toLowerCase());
+    if (opts.length < 2 || jawab < 0) return null;
+    parsed.push({ q: q.q, opsi: opts.map((o) => o.t), jawab, alasan: km[2].trim() });
+  }
+  return parsed.length ? parsed : null;
+}
+function readmeTitles(levelDir) {
+  const f = join(levelDir, 'README.md');
+  if (!existsSync(f)) return { nama: '', untuk: '', ringkas: '', daftar: [] };
+  const t = readFileSync(f, 'utf8');
+  const h = t.match(/^#\s+Level\s+\d+\s*·\s*(.+)$/m);
+  const untuk = t.match(/\*\*Untuk:\*\*\s*(.+?)\s*$/m);
+  const ringkas = t.split('\n').find((l) => l.trim() && !/^#|^\*\*|^\|/.test(l));
+  const daftar = [];
+  for (const l of t.split('\n')) {
+    const m = l.match(/^\|\s*(\d+\.\d+)\s*\|\s*([^|]+?)\s*\|/);
+    if (m) daftar.push({ no: m[1], judul: m[2] });
+  }
+  return { nama: h ? h[1].trim() : '', untuk: untuk ? untuk[1].trim() : '', ringkas: ringkas ? ringkas.trim() : '', daftar };
+}
+
+// ---------- Baca materi ----------
+function loadCourse() {
+  const levels = readdirSync(MATERI).filter((d) => /^level-\d+$/.test(d))
+    .sort((a, b) => +a.split('-')[1] - +b.split('-')[1]);
+  return levels.map((d) => {
+    const no = +d.split('-')[1];
+    const dir = join(MATERI, d);
+    const info = readmeTitles(dir);
+    const files = readdirSync(dir).filter((f) => /^\d+\.\d+-.+\.md$/.test(f))
+      .sort((a, b) => parseFloat(a.split('-')[0].split('.')[1]) - parseFloat(b.split('-')[0].split('.')[1]));
+    const modul = files.map((f) => {
+      const nomor = f.split('-')[0];
+      const { data, body } = frontmatter(readFileSync(join(dir, f), 'utf8'));
+      const secs = sections(body);
+      const kuisSec = secs.find((s) => s.title && /^kuis/i.test(s.title));
+      const kuis = kuisSec ? parseQuiz(kuisSec.md) : null;
+      if (!data.judul) warn(`${d}/${f}: frontmatter tanpa judul`);
+      if (!kuis) warn(`${d}/${f}: kuis tidak terbaca, ditampilkan sebagai teks biasa`);
+      return {
+        nomor, id: nomor.replace('.', '-'), file: `${d}/${f}`,
+        judul: data.judul || f, durasi: data.durasi_menit || null, target: data.target || 'umum',
+        diverifikasi: data.diverifikasi || null, misi: /^misi/i.test(String(data.judul || '')), secs, kuis,
+      };
+    });
+    return { no, nama: info.nama || `Level ${no}`, untuk: info.untuk, ringkas: info.ringkas, daftar: info.daftar, modul };
+  });
+}
+
+// ---------- Halaman ----------
+const SITE = 'Level Up AI';
+function page({ title, desc, body, aset, depth = 0, aktif = '', data = null }) {
+  const pre = depth ? '../'.repeat(depth) : './';
+  const nav = [['', 'Beranda', 'beranda'], ['peta', 'Peta level', 'peta'], ['profil', 'Profil', 'profil']]
+    .map(([href, label, key]) => `<a href="${pre}${href}"${aktif === key ? ' aria-current="page"' : ''}><span class="ikon" aria-hidden="true">${{ beranda: '⌂', peta: '◇', profil: '○' }[key]}</span>${label}</a>`).join('');
+  return `<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1020">
+<link rel="icon" href="${pre}favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="${pre}manifest.webmanifest">
+<link rel="stylesheet" href="${pre}${aset.css}">
+<script src="${pre}${aset.js}" defer></script>
+</head>
+<body data-root="${pre}">
+<a class="lewati" href="#isi">Lewati ke isi</a>
+<header>
+<div class="pita" role="note">Versi uji coba. Progresmu disimpan di HP ini saja, tanpa akun.</div>
+<div class="atas">
+<a class="merek" href="${pre}">Level Up <span>AI</span></a>
+<nav class="menu" aria-label="Menu utama">${nav}</nav>
+</div>
+</header>
+<main id="isi" tabindex="-1">
+${body}
+</main>
+<footer class="bawah"><p>Level Up AI by Digiterra8 · Materi CC BY-SA 4.0 · Tanpa iklan, tanpa pelacak.</p></footer>
+${data ? `<script type="application/json" id="data-halaman">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
+</body>
+</html>
+`;
+}
+
+function courseIndex(course) {
+  return course.map((l) => ({
+    no: l.no, nama: l.nama,
+    modul: l.modul.map((m) => ({ nomor: m.nomor, id: m.id, judul: m.judul, misi: m.misi, soal: m.kuis ? m.kuis.length : 0 })),
+  }));
+}
+
+function levelCards(course, pre) {
+  return course.map((l) => {
+    const ada = l.modul.length > 0;
+    const daftar = ada
+      ? l.modul.map((m) => `<li data-modul="${m.nomor}"><a href="${pre}modul/${m.id}"><span class="no">${m.nomor}</span><span class="judul">${esc(m.judul)}</span><span class="status" aria-hidden="true"></span><span class="sr-only status-teks"></span></a>${m.durasi ? `<span class="menit">${m.durasi} mnt</span>` : ''}</li>`).join('')
+      : l.daftar.map((d) => `<li class="nanti"><span class="no">${d.no}</span><span class="judul">${esc(d.judul)}</span></li>`).join('');
+    return `<section class="level${ada ? '' : ' segera'}" id="level-${l.no}" data-level="${l.no}" aria-labelledby="judul-level-${l.no}">
+<div class="level-kepala">
+<p class="label">Level ${l.no}</p>
+<h2 id="judul-level-${l.no}">${esc(l.nama)}</h2>
+${l.untuk ? `<p class="untuk">Untuk: ${esc(l.untuk)}</p>` : ''}
+${l.ringkas ? `<p>${inline(l.ringkas)}</p>` : ''}
+${ada ? `<p class="kemajuan"><progress max="${l.modul.length}" value="0" aria-label="Kemajuan Level ${l.no}"></progress> <span class="angka">0/${l.modul.length} selesai</span></p>` : '<p class="badge-segera">Segera hadir</p>'}
+</div>
+<ol class="daftar-modul">${daftar}</ol>
+</section>`;
+  }).join('\n');
+}
+
+function homePage(course, aset) {
+  const tersedia = course.reduce((n, l) => n + l.modul.length, 0);
+  const body = `
+<section class="pahlawan">
+<p class="label">Digiterra8 Learning IT Academy</p>
+<h1>Belajar AI gratis, dari nol sampai bikin agent.</h1>
+<p class="lead">Modul pendek soal Claude, Gemini, dan Antigravity. Ringan dibuka dari HP, tanpa daftar akun, tanpa bayar.</p>
+<div class="kartu lanjut" id="kartu-lanjut" hidden>
+<p class="label">Lanjutkan belajar</p>
+<p class="judul-lanjut" id="judul-lanjut"></p>
+<a class="tombol" id="tautan-lanjut" href="${'./'}peta">Buka modul</a>
+</div>
+<div class="aksi" id="aksi-awal">
+<a class="tombol" href="./modul/${course[0] && course[0].modul[0] ? course[0].modul[0].id : ''}">Mulai dari modul 1.1</a>
+<a class="tombol garis" href="./peta">Lihat peta level</a>
+</div>
+<dl class="statistik">
+<div><dt>Modul siap</dt><dd>${tersedia}</dd></div>
+<div><dt>Level</dt><dd>${course.length}</dd></div>
+<div><dt>Umur peserta</dt><dd>13+</dd></div>
+<div><dt>XP kamu</dt><dd id="xp-beranda">0</dd></div>
+</dl>
+</section>
+
+<section class="kartu" id="pilih-jalur" aria-labelledby="judul-jalur">
+<h2 id="judul-jalur">Pilih jalurmu dulu</h2>
+<p>Claude.ai hanya untuk umur 18 tahun ke atas. Umur 13 sampai 17 tahun belajar lewat Gemini. Pilihan ini cuma disimpan di HP-mu.</p>
+<div class="pilihan-jalur" data-jalur-pilih>
+<button type="button" class="tombol garis" data-jalur="remaja">Umurku 13 sampai 17</button>
+<button type="button" class="tombol garis" data-jalur="dewasa">Umurku 18 ke atas</button>
+</div>
+<p class="kecil">Di bawah 13 tahun? Kursus ini belum untukmu. Ajak guru atau orang tua belajar bareng, ya.</p>
+<p class="kecil" data-jalur-status aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="judul-cara">
+<h2 id="judul-cara">Cara belajarnya</h2>
+<ol class="langkah">
+<li><strong>Baca modul 8 sampai 10 menit.</strong> Satu ide per bagian, enak dibaca sambil rebahan.</li>
+<li><strong>Praktik di akun gratismu.</strong> Gemini untuk semua umur, Claude.ai kalau kamu 18+.</li>
+<li><strong>Jawab kuis, kumpulkan XP.</strong> Lulus kuis = modul selesai. Ada badge tiap kamu tamat satu level.</li>
+</ol>
+</section>
+
+<section class="kartu" aria-labelledby="judul-privasi">
+<h2 id="judul-privasi">Datamu tetap di HP-mu</h2>
+<p>Tidak ada akun, tidak ada formulir, tidak ada pelacak. XP dan progres disimpan di browser HP ini. Kalau ganti HP, pakai kode pindah di halaman <a href="./profil">Profil</a>.</p>
+</section>`;
+  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body, aset, aktif: 'beranda', data: { kursus: courseIndex(course) } });
+}
+
+function mapPage(course, aset) {
+  const body = `<h1>Peta level</h1>
+<p class="lead">Mulai dari Level 1 kalau kamu baru kenal AI. Modul yang sudah lulus kuis ditandai selesai.</p>
+${levelCards(course, './')}`;
+  return page({ title: `Peta level · ${SITE}`, desc: 'Semua level dan modul Level Up AI.', body, aset, aktif: 'peta', data: { kursus: courseIndex(course) } });
+}
+
+function profilePage(course, aset) {
+  const body = `<h1>Profil</h1>
+<p class="lead">Semua angka di sini hanya ada di HP ini. Kami tidak menyimpan apa pun di server.</p>
+<section class="kartu" aria-labelledby="judul-xp">
+<h2 id="judul-xp">XP dan streak</h2>
+<dl class="statistik">
+<div><dt>Total XP</dt><dd id="xp-total">0</dd></div>
+<div><dt>Modul selesai</dt><dd id="modul-selesai">0</dd></div>
+<div><dt>Streak</dt><dd id="streak">0 hari</dd></div>
+</dl>
+<p class="kecil">+10 XP per jawaban kuis yang benar (skor terbaikmu dihitung), +20 XP tiap modul selesai, +50 XP tiap misi selesai.</p>
+</section>
+<section class="kartu" aria-labelledby="judul-badge">
+<h2 id="judul-badge">Badge</h2>
+<ul class="badge-daftar" id="badge-daftar"></ul>
+</section>
+<section class="kartu" aria-labelledby="judul-jalur">
+<h2 id="judul-jalur">Jalur umur</h2>
+<p>Claude.ai hanya untuk 18 tahun ke atas. Umur 13 sampai 17 tahun memakai Gemini.</p>
+<div class="pilihan-jalur" data-jalur-pilih>
+<button type="button" class="tombol garis" data-jalur="remaja">Umurku 13 sampai 17</button>
+<button type="button" class="tombol garis" data-jalur="dewasa">Umurku 18 ke atas</button>
+</div>
+<p class="kecil" data-jalur-status aria-live="polite"></p>
+</section>
+<section class="kartu" aria-labelledby="judul-pindah">
+<h2 id="judul-pindah">Pindah HP</h2>
+<p>Salin kode ini, simpan di catatan atau kirim ke dirimu sendiri, lalu tempel di HP baru. Kode hanya berisi progres kursus, tanpa nama atau data pribadi.</p>
+<label for="kode-keluar">Kode progresmu</label>
+<textarea id="kode-keluar" rows="3" readonly></textarea>
+<button type="button" class="tombol garis" id="salin-kode">Salin kode</button>
+<label for="kode-masuk">Tempel kode dari HP lama</label>
+<textarea id="kode-masuk" rows="3"></textarea>
+<button type="button" class="tombol garis" id="pakai-kode">Pakai kode ini</button>
+<p class="kecil" id="pesan-kode" aria-live="polite"></p>
+</section>
+<section class="kartu" aria-labelledby="judul-hapus">
+<h2 id="judul-hapus">Mulai dari nol</h2>
+<p>Menghapus semua XP, badge, dan progres di HP ini. Tidak bisa dibatalkan.</p>
+<button type="button" class="tombol bahaya" id="hapus-progres">Hapus progres</button>
+<p class="kecil" id="pesan-hapus" aria-live="polite"></p>
+</section>`;
+  return page({ title: `Profil · ${SITE}`, desc: 'XP, badge, dan jalur umurmu.', body, aset, aktif: 'profil', data: { kursus: courseIndex(course) } });
+}
+
+const SKIP = /^(perlu dicek ulang)/i;
+function modulePage(course, lv, idx, aset) {
+  const m = lv.modul[idx];
+  const all = course.flatMap((l) => l.modul);
+  const pos = all.indexOf(m);
+  const prev = all[pos - 1], next = all[pos + 1];
+  const parts = [];
+  for (const s of m.secs) {
+    if (s.title === null) {
+      // judul (# ...) diganti header halaman; sisanya (hook) ditampilkan
+      const rest = s.md.replace(/^\s*#\s+.*$/m, '');
+      if (rest.trim()) parts.push(`<div class="hook">${markdown(rest)}</div>`);
+      continue;
+    }
+    if (SKIP.test(s.title)) continue;
+    if (/^kuis/i.test(s.title) && m.kuis) {
+      parts.push(`<section class="kuis" aria-labelledby="judul-kuis"><h2 id="judul-kuis">Kuis</h2>
+<p>Jawab semua soal, lalu cek. Lulus kalau benar minimal ${Math.ceil(m.kuis.length * 0.6)} dari ${m.kuis.length}.</p>
+<form id="form-kuis" novalidate>
+${m.kuis.map((q, qi) => `<fieldset class="soal" data-soal="${qi}"><legend><span class="no">${qi + 1}.</span> ${inline(q.q)}</legend>
+${q.opsi.map((o, oi) => `<label class="opsi"><input type="radio" name="s${qi}" value="${oi}"> <span>${inline(o)}</span></label>`).join('\n')}
+<p class="umpan" hidden></p></fieldset>`).join('\n')}
+<button type="submit" class="tombol">Cek jawaban</button>
+<p class="hasil" id="hasil-kuis" role="status" aria-live="polite"></p>
+</form></section>`);
+      continue;
+    }
+    parts.push(`<section aria-labelledby="${slug(s.title)}"><h2 id="${slug(s.title)}">${inline(s.title)}</h2>
+${markdown(s.md)}</section>`);
+  }
+  const body = `<article class="modul" data-modul="${m.nomor}">
+<p class="remah"><a href="../peta#level-${lv.no}">Level ${lv.no} · ${esc(lv.nama)}</a></p>
+<h1><span class="no">${m.nomor}</span> ${esc(m.judul)}</h1>
+<p class="meta">${m.durasi ? `${m.durasi} menit baca` : ''}${m.misi ? ' · Misi level' : ''}${m.diverifikasi ? ` · Fakta dicek ${esc(m.diverifikasi)}` : ''} <span class="selesai-tag" hidden>· Selesai</span></p>
+<div class="kartu jalur-info" data-jalur-info hidden></div>
+${parts.join('\n')}
+<nav class="pindah" aria-label="Modul sebelum dan sesudah">
+${prev ? `<a class="tombol garis" href="./${prev.id}">← ${prev.nomor}</a>` : '<span></span>'}
+${next ? `<a class="tombol" href="./${next.id}">Lanjut ${next.nomor} →</a>` : `<a class="tombol" href="../peta">Ke peta level</a>`}
+</nav>
+</article>`;
+  const data = { kursus: courseIndex(course), modul: { nomor: m.nomor, misi: m.misi, kuis: m.kuis } };
+  return page({ title: `${m.nomor} ${m.judul} · ${SITE}`, desc: `Modul ${m.nomor} Level Up AI: ${m.judul}`, body, aset, depth: 1, aktif: 'peta', data });
+}
+
+function notFound(aset) {
+  // 404 bisa tampil di alamat mana pun, jadi pakai alamat dari akar situs.
+  const body = `<h1>Halamannya tidak ketemu</h1><p class="lead">Mungkin alamatnya salah ketik atau modulnya belum terbit.</p><p><a class="tombol" href="/peta">Ke peta level</a></p>`;
+  return page({ title: `Tidak ketemu · ${SITE}`, desc: 'Halaman tidak ditemukan.', body, aset, depth: 0 })
+    .replace(/(href|src)="\.\/(?!\/)/g, '$1="/').replace('data-root="./"', 'data-root="/"');
+}
+
+// ---------- Tulis ----------
+function hashName(file, ext) {
+  const buf = readFileSync(join(SRC, file));
+  const h = createHash('sha256').update(buf).digest('hex').slice(0, 10);
+  const name = `aset/${file.replace(/\.\w+$/, '')}.${h}.${ext}`;
+  mkdirSync(join(OUT, 'aset'), { recursive: true });
+  writeFileSync(join(OUT, name), buf);
+  return name;
+}
+export function build() {
+  const course = loadCourse();
+  if (STRICT && warnings.length) { console.error(`Gagal (--strict): ${warnings.length} peringatan.`); process.exit(1); }
+  rmSync(OUT, { recursive: true, force: true });
+  mkdirSync(join(OUT, 'modul'), { recursive: true });
+  const aset = { css: hashName('gaya.css', 'css'), js: hashName('app.js', 'js') };
+  for (const f of ['favicon.svg', 'manifest.webmanifest']) copyFileSync(join(SRC, f), join(OUT, f));
+  writeFileSync(join(OUT, 'index.html'), homePage(course, aset));
+  writeFileSync(join(OUT, 'peta.html'), mapPage(course, aset));
+  writeFileSync(join(OUT, 'profil.html'), profilePage(course, aset));
+  writeFileSync(join(OUT, '404.html'), notFound(aset));
+  let n = 0;
+  for (const lv of course) lv.modul.forEach((_, i) => { writeFileSync(join(OUT, 'modul', `${lv.modul[i].id}.html`), modulePage(course, lv, i, aset)); n++; });
+  console.log(`Selesai: ${n} modul, ${course.length} level, ${warnings.length} peringatan -> ${OUT}`);
+  return { course, warnings };
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) build();

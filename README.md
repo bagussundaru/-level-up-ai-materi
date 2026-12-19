@@ -1,6 +1,6 @@
 # Level Up AI by Digiterra8 · Materi kursus
 
-Repo ini berisi materi kursus AI gratis **Level Up AI by Digiterra8** dari Digiterra8 Learning IT Academy, ditulis dalam Markdown. Materi ditulis dan ditinjau di sini, lalu dimasukkan ke LMS (LearnHouse, self-host).
+Repo ini berisi materi kursus AI gratis **Level Up AI by Digiterra8** dari Digiterra8 Learning IT Academy, ditulis dalam Markdown. Materi ditulis dan ditinjau di sini, lalu otomatis dibangun jadi situs LMS statis di Vercel (folder `situs/`).
 
 Peserta: masyarakat umum dan developer, mayoritas Gen Z, termasuk yang tinggal di desa dengan HP dan sinyal terbatas. Alat yang dipelajari: Claude, Gemini, dan Google Antigravity, semuanya dengan akun gratis.
 
@@ -13,6 +13,7 @@ level-up-ai-materi/
 ├── FAKTA-PRODUK.md    ← fakta paket, kuota, dan batas umur, dengan tanggal cek
 ├── materi/
 │   ├── level-1/ ... level-6/   ← 5 modul per level, 30 modul total
+├── situs/             ← situs LMS statis (build dari materi/)
 ├── skills/            ← Agent Skills untuk menulis dan merawat materi
 └── aset/              ← palet warna, gambar, dan desain Canva
 ```
