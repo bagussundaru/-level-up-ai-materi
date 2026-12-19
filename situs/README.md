@@ -1,35 +1,46 @@
-# Situs mockup Level Up AI
+# Situs LMS Level Up AI
 
-Situs statis untuk memamerkan mockup LMS **Level Up AI by Digiterra8** sebelum LearnHouse dipasang di VPS.
-Semua isi peserta (nama, umur, XP, badge) adalah contoh fiktif. Pendaftaran belum dibuka.
+Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket Hobby (Rp0). Halaman dibangun langsung dari file Markdown di `materi/`, jadi modul yang di-merge ke `main` otomatis ikut tayang setelah build.
 
-| Berkas | Isi |
+## Cara kerja
+
+- `build.mjs` membaca `materi/level-N/N.M-*.md`, lalu menulis HTML ke `situs/dist/`. Tanpa dependency, cukup Node 18 ke atas.
+- Kuis diambil dari bagian `## Kuis` tiap modul (format `a) ... b) ...` dan `**Kunci: x.**`). Lulus kalau benar minimal 60% soal.
+- Bagian `## Perlu dicek ulang` tidak ditampilkan ke peserta (catatan untuk penyusun).
+- Progres, XP, badge, streak, dan pilihan jalur umur disimpan di `localStorage` HP peserta. Tidak ada login, server, database, cookie, atau analitik.
+- Pindah HP: halaman Profil membuat kode `LUAI1.…` berisi progres saja (tanpa data pribadi). Kode dari HP lama ditempel di HP baru.
+- Level tanpa modul (3 sampai 6) tampil sebagai "Segera hadir" dengan daftar judul dari `README.md` level itu.
+
+## Halaman
+
+| Alamat | Isi |
 |---|---|
-| `index.html` | Halaman depan (desktop, juga rapi di HP) |
-| `app.html` | Aplikasi HP yang bisa diklik: beranda, peta level, modul 1.4, kuis 4 soal, profil dengan pilihan umur |
-| `dc-lite.js` | Runtime kecil (tanpa library) yang menjalankan template mockup: `{{ ... }}`, `sc-if`, `sc-for`, tombol |
-| `vercel.json` | URL bersih (`/app`) dan header `noindex` supaya belum muncul di mesin pencari |
-| `favicon.svg` | Ikon tab |
+| `/` | Beranda: lanjutkan belajar, pilih jalur umur, cara belajar |
+| `/peta` | Semua level dan modul, dengan tanda selesai |
+| `/modul/1-4` | Satu modul + kuis interaktif |
+| `/profil` | XP, streak, badge, jalur umur, kode pindah HP, hapus progres |
 
-Tidak ada langkah build dan tidak ada dependency. Font memakai Google Fonts.
+## Aturan XP
+
+- +10 XP per jawaban kuis yang benar (skor terbaik yang dihitung).
+- +20 XP saat modul selesai (lulus kuis), +50 XP kalau modulnya misi level.
 
 ## Coba di komputer sendiri
 
 ```bash
 cd situs
-npx serve .
+node build.mjs --strict   # --strict: gagal kalau ada kuis yang tidak terbaca
+npx serve dist
 ```
-
-Lalu buka `http://localhost:3000`.
 
 ## Pengaturan Vercel
 
-- Root Directory: `situs`
-- Framework Preset: Other (tanpa framework)
-- Build Command dan Install Command: kosong
-- Output Directory: `.` (folder `situs` itu sendiri)
+Semua pengaturan build ada di `vercel.json` (perintah build `node build.mjs`, folder hasil `dist`, tanpa install). Root Directory proyek tetap `situs`. Header `noindex` masih aktif sampai situs siap dicari orang.
 
-## Mengubah isi
+Paket Hobby hanya untuk penggunaan pribadi dan non-komersial menurut syarat Vercel. Kalau nanti ada penjualan atau sponsor, cek ulang paketnya.
 
-Isi tiap halaman ada di dalam `<template id="dc-template">` (tampilan) dan `<script id="dc-logic">` (data dan logika).
-Hapus baris `noindex` di `index.html`, `app.html`, dan `vercel.json` saat situs sudah siap dicari orang.
+## Batasan
+
+- Progres tidak pindah otomatis antar-HP atau antar-browser (pakai kode pindah).
+- Kunci jawaban kuis ada di kode halaman, jadi kuis ini alat belajar mandiri, bukan ujian resmi.
+- Pengelola belum bisa melihat siapa yang lulus. Kalau perlu, tambahkan login dan database gratis nanti.

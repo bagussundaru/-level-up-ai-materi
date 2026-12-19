@@ -1,0 +1,11 @@
+{
+  "name": "Level Up AI by Digiterra8",
+  "short_name": "Level Up AI",
+  "description": "Kursus AI gratis: Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1020",
+  "theme_color": "#0B1020",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
