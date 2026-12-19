@@ -269,7 +269,7 @@ function levelCards(course, pre) {
   return course.map((l) => {
     const ada = l.modul.length > 0;
     const daftar = ada
-      ? l.modul.map((m, i) => `<li class="node pos-${i % 4}" data-modul="${m.nomor}"><a href="${pre}modul/${m.id}"><span class="bulat" aria-hidden="true"><span class="isi-bulat">${m.misi ? '⭐' : m.nomor}</span></span><span class="teks-node"><span class="judul">${m.misi ? '<span class="tag-misi">MISI</span> ' : ''}<span class="sr-only">Modul ${m.nomor}: </span>${esc(m.judul)}</span><span class="menit">${m.durasi ? `${m.durasi} menit` : ''}<span class="status-teks"></span></span></span></a></li>`).join('')
+      ? l.modul.map((m, i) => `<li class="node pos-${i % 4}" data-modul="${m.nomor}"><a href="${pre}modul/${m.id}"><span class="bulat" aria-hidden="true"><span class="isi-bulat">${m.misi ? '⭐' : m.nomor}</span></span><span class="teks-node"><span class="judul">${m.misi && !/^misi/i.test(m.judul) ? '<span class="tag-misi">MISI</span> ' : ''}<span class="sr-only">Modul ${m.nomor}: </span>${esc(m.judul)}</span><span class="menit">${m.durasi ? `${m.durasi} menit` : ''}<span class="status-teks"></span></span></span></a></li>`).join('')
       : l.daftar.map((d, i) => `<li class="node nanti pos-${i % 4}"><span class="bulat" aria-hidden="true"><span class="isi-bulat">🔒</span></span><span class="teks-node"><span class="judul"><span class="sr-only">Modul ${d.no}: </span>${esc(d.judul)}</span></span></li>`).join('');
     return `<section class="level muncul${ada ? '' : ' segera'}" id="level-${l.no}" data-level="${l.no}" aria-labelledby="judul-level-${l.no}">
 <div class="level-kepala">
@@ -296,7 +296,7 @@ function homePage(course, aset) {
 <div class="gumpal g1" aria-hidden="true"></div><div class="gumpal g2" aria-hidden="true"></div><div class="gumpal g3" aria-hidden="true"></div>
 <span class="stiker s1" aria-hidden="true">🤖</span><span class="stiker s2" aria-hidden="true">✨</span><span class="stiker s3" aria-hidden="true">🧠</span>
 <p class="chip-atas"><span aria-hidden="true">⚡</span> Gratis · Tanpa akun · Ringan di HP</p>
-<h1 class="judul-besar">Level up skill <span class="gradasi">AI</span>-mu, langsung dari HP.</h1>
+<h1 class="judul-besar">Level up skill <span class="nowrap"><span class="gradasi">AI</span>-mu</span>, langsung dari HP.</h1>
 <p class="putar"><span class="sr-only">Belajar Gemini, Claude, dan Antigravity</span><span aria-hidden="true">Belajar</span> <span class="kata-putar" aria-hidden="true"><span>Gemini</span><span>Claude</span><span>Antigravity</span><span>Gemini</span></span></p>
 <p class="lead">Modul 8 sampai 10 menit, kuis seru, XP, dan badge. Mulai dari nol sampai bisa bikin agent sendiri.</p>
 <div class="aksi" id="aksi-awal">
@@ -410,7 +410,7 @@ function modulePage(course, lv, idx, aset) {
   for (const s of m.secs) {
     if (s.title === null) {
       // judul (# ...) diganti header halaman; sisanya (hook) ditampilkan
-      const rest = s.md.replace(/^\s*#\s+.*$/m, '');
+      const rest = s.md.replace(/^\s*#\s+.*$/m, '').replace(/^(\s*)\*\*Hook\.?\*\*\s*/m, '$1');
       if (rest.trim()) parts.push(`<div class="hook muncul"><span class="stiker-label" aria-hidden="true">🎯 Hook</span>${markdown(rest)}</div>`);
       continue;
     }
