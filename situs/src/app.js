@@ -71,15 +71,15 @@
     var sempurna = semuaModul.some(function (m) { var p = s.modul[m.nomor]; return p && m.soal && p.benar >= m.soal; });
     var misi = semuaModul.some(function (m) { var p = s.modul[m.nomor]; return m.misi && p && p.selesai; });
     var b = [
-      { id: 'mulai', nama: 'Langkah Pertama', cara: 'Selesaikan satu modul', dapat: selesai >= 1 },
-      { id: 'sempurna', nama: 'Kuis Sempurna', cara: 'Jawab semua soal satu kuis dengan benar', dapat: sempurna },
-      { id: 'misi', nama: 'Misi Tuntas', cara: 'Selesaikan satu misi level', dapat: misi },
-      { id: 'streak3', nama: 'Streak 3 Hari', cara: 'Belajar 3 hari berturut-turut', dapat: streak(s) >= 3 }
+      { id: 'mulai', ikon: '👣', nama: 'Langkah Pertama', cara: 'Selesaikan satu modul', dapat: selesai >= 1 },
+      { id: 'sempurna', ikon: '💯', nama: 'Kuis Sempurna', cara: 'Jawab semua soal satu kuis dengan benar', dapat: sempurna },
+      { id: 'misi', ikon: '⭐', nama: 'Misi Tuntas', cara: 'Selesaikan satu misi level', dapat: misi },
+      { id: 'streak3', ikon: '🔥', nama: 'Streak 3 Hari', cara: 'Belajar 3 hari berturut-turut', dapat: streak(s) >= 3 }
     ];
     kursus.forEach(function (l) {
       if (!l.modul.length) return;
       var tamat = l.modul.every(function (m) { return s.modul[m.nomor] && s.modul[m.nomor].selesai; });
-      b.push({ id: 'lulus' + l.no, nama: 'Lulus Level ' + l.no + ': ' + l.nama, cara: 'Selesaikan semua modul Level ' + l.no, dapat: tamat });
+      b.push({ id: 'lulus' + l.no, ikon: '🏆', nama: 'Lulus Level ' + l.no + ': ' + l.nama, cara: 'Selesaikan semua modul Level ' + l.no, dapat: tamat });
     });
     return b;
   }
@@ -147,7 +147,9 @@
   }
 
   // ---------- Peta & beranda ----------
+  function modulBerikut(s) { return semuaModul.filter(function (m) { return !(s.modul[m.nomor] && s.modul[m.nomor].selesai); })[0]; }
   function tampilPeta(s) {
+    var berikut = modulBerikut(s);
     $$('[data-level]').forEach(function (sec) {
       var no = +sec.getAttribute('data-level');
       var lv = kursus.filter(function (l) { return l.no === no; })[0]; if (!lv || !lv.modul.length) return;
@@ -156,10 +158,11 @@
         var done = !!(s.modul[m.nomor] && s.modul[m.nomor].selesai); if (done) n++;
         var li = $('li[data-modul="' + m.nomor + '"]', sec); if (!li) return;
         li.classList.toggle('selesai', done);
-        teks($('.status', li), done ? '✓' : '');
-        teks($('.status-teks', li), done ? ' (selesai)' : '');
+        li.classList.toggle('berikut', !!berikut && berikut.nomor === m.nomor);
+        var ib = $('.isi-bulat', li); if (ib) ib.textContent = done ? '✓' : (m.misi ? '⭐' : m.nomor);
+        teks($('.status-teks', li), done ? ' · Selesai' : (berikut && berikut.nomor === m.nomor ? ' · Lanjut di sini' : ''));
       });
-      var pr = $('progress', sec); if (pr) pr.value = n;
+      var bar = $('.isi-bar', sec); if (bar) bar.style.width = Math.round(n / lv.modul.length * 100) + '%';
       teks($('.angka', sec), n + '/' + lv.modul.length + ' selesai');
     });
   }
@@ -199,9 +202,10 @@
     var ul = $('#badge-daftar'); ul.textContent = '';
     daftarBadge(s).forEach(function (b) {
       var li = document.createElement('li'); li.className = b.dapat ? 'dapat' : 'belum';
-      var n = document.createElement('strong'); n.textContent = (b.dapat ? '★ ' : '☆ ') + b.nama;
-      var c = document.createElement('span'); c.textContent = b.dapat ? 'Sudah didapat' : 'Belum: ' + b.cara;
-      li.appendChild(n); li.appendChild(c); ul.appendChild(li);
+      var ik = document.createElement('span'); ik.className = 'badge-ikon'; ik.setAttribute('aria-hidden', 'true'); ik.textContent = b.dapat ? b.ikon : '🔒';
+      var n = document.createElement('strong'); n.textContent = b.nama;
+      var c = document.createElement('span'); c.className = 'badge-ket'; c.textContent = b.dapat ? 'Sudah didapat' : 'Belum: ' + b.cara;
+      li.appendChild(ik); li.appendChild(n); li.appendChild(c); ul.appendChild(li);
     });
     $('#kode-keluar').value = kodeDari(s);
   }
@@ -229,6 +233,27 @@
       teks($('#pesan-hapus'), 'Progres dihapus. Selamat mulai lagi.');
       perbaruiSemua();
     });
+  }
+
+  // ---------- Efek ----------
+  function gerakOK() {
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function konfeti() {
+    if (!gerakOK()) return;
+    var wadah = document.createElement('div'); wadah.className = 'konfeti'; wadah.setAttribute('aria-hidden', 'true');
+    var warna = ['#3DFFA2', '#8B5CF6', '#FFC83D', '#A78BFA', '#FFFFFF'];
+    for (var i = 0; i < 28; i++) {
+      var p = document.createElement('i');
+      p.style.setProperty('--x', (Math.random() * 2 - 1) * 46 + 'vw');
+      p.style.setProperty('--y', -(30 + Math.random() * 45) + 'vh');
+      p.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
+      p.style.setProperty('--d', (Math.random() * 0.25) + 's');
+      p.style.background = warna[i % warna.length];
+      wadah.appendChild(p);
+    }
+    document.body.appendChild(wadah);
+    setTimeout(function () { if (wadah.parentNode) wadah.parentNode.removeChild(wadah); }, 1800);
   }
 
   // ---------- Kuis ----------
@@ -263,7 +288,12 @@
       hasil.textContent = 'Skor ' + benar + '/' + total + '. ' +
         (benar >= lulus ? (baruSelesai ? 'Lulus! Modul ini selesai.' : 'Lulus.') : 'Belum lulus, butuh ' + lulus + ' benar. Baca lagi bagian Konsep inti, lalu coba lagi.') +
         (dapat > 0 ? ' +' + dapat + ' XP.' : '');
-      if (dapat > 0) toast('+' + dapat + ' XP');
+      if (dapat > 0) {
+        var lvlBaru = Math.floor(hitungXP(s) / 100) > Math.floor(xpAwal / 100);
+        toast(lvlBaru ? '🎉 Naik ke level ' + (Math.floor(hitungXP(s) / 100) + 1) + '! +' + dapat + ' XP' : '⚡ +' + dapat + ' XP');
+      }
+      if (benar >= lulus) konfeti(); else form.classList.add('goyang');
+      setTimeout(function () { form.classList.remove('goyang'); }, 600);
       perbaruiSemua();
     });
   }
@@ -274,8 +304,18 @@
     var tag = $('.selesai-tag', art); if (tag) tag.hidden = !(p && p.selesai);
   }
 
+  function tampilPemain(s) {
+    var xp = hitungXP(s), lvl = Math.floor(xp / 100) + 1, sisa = 100 - (xp % 100);
+    $$('[data-xp]').forEach(function (e) { teks(e, String(xp)); });
+    $$('[data-lvl]').forEach(function (e) { teks(e, String(lvl)); });
+    $$('[data-xp-sisa]').forEach(function (e) { teks(e, String(sisa)); });
+    $$('[data-xp-bar]').forEach(function (e) { e.style.width = (xp % 100) + '%'; });
+    $$('[data-cincin]').forEach(function (e) { e.style.setProperty('--p', String((xp % 100) * 3.6) + 'deg'); });
+    $$('[data-streak]').forEach(function (e) { teks(e, String(streak(s))); });
+  }
   function perbaruiSemua() {
     var s = baca();
+    tampilPemain(s);
     tampilJalur(s); tampilPeta(s); tampilBeranda(s); tampilProfil(s); tampilModul(s);
   }
 

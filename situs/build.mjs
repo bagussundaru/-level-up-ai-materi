@@ -219,15 +219,15 @@ function loadCourse() {
 
 // ---------- Halaman ----------
 const SITE = 'Level Up AI';
-function page({ title, desc, body, aset, depth = 0, aktif = '', data = null }) {
+function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '' }) {
   const pre = depth ? '../'.repeat(depth) : './';
-  const nav = [['', 'Beranda', 'beranda'], ['peta', 'Peta level', 'peta'], ['profil', 'Profil', 'profil']]
-    .map(([href, label, key]) => `<a href="${pre}${href}"${aktif === key ? ' aria-current="page"' : ''}><span class="ikon" aria-hidden="true">${{ beranda: '⌂', peta: '◇', profil: '○' }[key]}</span>${label}</a>`).join('');
+  const nav = [['', 'Beranda', 'beranda', '🏠'], ['peta', 'Peta', 'peta', '🗺️'], ['profil', 'Profil', 'profil', '🏆']]
+    .map(([href, label, key, ik]) => `<a href="${pre}${href}"${aktif === key ? ' aria-current="page"' : ''}><span class="ikon" aria-hidden="true">${ik}</span><span>${label}</span></a>`).join('');
   return `<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="noindex">
@@ -237,12 +237,13 @@ function page({ title, desc, body, aset, depth = 0, aktif = '', data = null }) {
 <link rel="stylesheet" href="${pre}${aset.css}">
 <script src="${pre}${aset.js}" defer></script>
 </head>
-<body data-root="${pre}">
+<body data-root="${pre}" class="${kelas}">
 <a class="lewati" href="#isi">Lewati ke isi</a>
-<header>
-<div class="pita" role="note">Versi uji coba. Progresmu disimpan di HP ini saja, tanpa akun.</div>
+<header class="kepala">
+<div class="pita" role="note">Versi uji coba · Progresmu disimpan di HP ini saja, tanpa akun</div>
 <div class="atas">
-<a class="merek" href="${pre}">Level Up <span>AI</span></a>
+<a class="merek" href="${pre}"><span class="logo" aria-hidden="true">L</span>Level Up <span class="aksen">AI</span></a>
+<a class="xp-pil" href="${pre}profil" aria-label="XP kamu, buka profil"><span aria-hidden="true">⚡</span> <span data-xp>0</span> XP</a>
 <nav class="menu" aria-label="Menu utama">${nav}</nav>
 </div>
 </header>
@@ -263,110 +264,124 @@ function courseIndex(course) {
   }));
 }
 
+const LEVEL_IKON = ['', '🌱', '💬', '⚙️', '🤖', '🧠', '🚀'];
 function levelCards(course, pre) {
   return course.map((l) => {
     const ada = l.modul.length > 0;
     const daftar = ada
-      ? l.modul.map((m) => `<li data-modul="${m.nomor}"><a href="${pre}modul/${m.id}"><span class="no">${m.nomor}</span><span class="judul">${esc(m.judul)}</span><span class="status" aria-hidden="true"></span><span class="sr-only status-teks"></span></a>${m.durasi ? `<span class="menit">${m.durasi} mnt</span>` : ''}</li>`).join('')
-      : l.daftar.map((d) => `<li class="nanti"><span class="no">${d.no}</span><span class="judul">${esc(d.judul)}</span></li>`).join('');
-    return `<section class="level${ada ? '' : ' segera'}" id="level-${l.no}" data-level="${l.no}" aria-labelledby="judul-level-${l.no}">
+      ? l.modul.map((m, i) => `<li class="node pos-${i % 4}" data-modul="${m.nomor}"><a href="${pre}modul/${m.id}"><span class="bulat" aria-hidden="true"><span class="isi-bulat">${m.misi ? '⭐' : m.nomor}</span></span><span class="teks-node"><span class="judul">${m.misi ? '<span class="tag-misi">MISI</span> ' : ''}<span class="sr-only">Modul ${m.nomor}: </span>${esc(m.judul)}</span><span class="menit">${m.durasi ? `${m.durasi} menit` : ''}<span class="status-teks"></span></span></span></a></li>`).join('')
+      : l.daftar.map((d, i) => `<li class="node nanti pos-${i % 4}"><span class="bulat" aria-hidden="true"><span class="isi-bulat">🔒</span></span><span class="teks-node"><span class="judul"><span class="sr-only">Modul ${d.no}: </span>${esc(d.judul)}</span></span></li>`).join('');
+    return `<section class="level muncul${ada ? '' : ' segera'}" id="level-${l.no}" data-level="${l.no}" aria-labelledby="judul-level-${l.no}">
 <div class="level-kepala">
+<span class="level-ikon" aria-hidden="true">${LEVEL_IKON[l.no] || '✨'}</span>
+<div>
 <p class="label">Level ${l.no}</p>
 <h2 id="judul-level-${l.no}">${esc(l.nama)}</h2>
-${l.untuk ? `<p class="untuk">Untuk: ${esc(l.untuk)}</p>` : ''}
-${l.ringkas ? `<p>${inline(l.ringkas)}</p>` : ''}
-${ada ? `<p class="kemajuan"><progress max="${l.modul.length}" value="0" aria-label="Kemajuan Level ${l.no}"></progress> <span class="angka">0/${l.modul.length} selesai</span></p>` : '<p class="badge-segera">Segera hadir</p>'}
 </div>
-<ol class="daftar-modul">${daftar}</ol>
+</div>
+${l.untuk ? `<p class="untuk">Untuk: ${esc(l.untuk)}</p>` : ''}
+${l.ringkas ? `<p class="ringkas">${inline(l.ringkas)}</p>` : ''}
+${ada ? `<div class="kemajuan"><div class="bar" aria-hidden="true"><span class="isi-bar"></span></div><span class="angka">0/${l.modul.length} selesai</span></div>` : '<p class="chip-segera">🔒 Segera hadir</p>'}
+<ol class="jalur-modul">${daftar}</ol>
 </section>`;
   }).join('\n');
 }
 
 function homePage(course, aset) {
   const tersedia = course.reduce((n, l) => n + l.modul.length, 0);
+  const pertama = course[0] && course[0].modul[0] ? course[0].modul[0].id : '';
+  const strip = course.map((l) => `<li><a class="chip-level${l.modul.length ? '' : ' kunci'}" href="./peta#level-${l.no}"><span aria-hidden="true">${LEVEL_IKON[l.no] || '✨'}</span> <span>Lv ${l.no} · ${esc(l.nama)}</span></a></li>`).join('');
   const body = `
 <section class="pahlawan">
-<p class="label">Digiterra8 Learning IT Academy</p>
-<h1>Belajar AI gratis, dari nol sampai bikin agent.</h1>
-<p class="lead">Modul pendek soal Claude, Gemini, dan Antigravity. Ringan dibuka dari HP, tanpa daftar akun, tanpa bayar.</p>
-<div class="kartu lanjut" id="kartu-lanjut" hidden>
-<p class="label">Lanjutkan belajar</p>
-<p class="judul-lanjut" id="judul-lanjut"></p>
-<a class="tombol" id="tautan-lanjut" href="${'./'}peta">Buka modul</a>
-</div>
+<div class="gumpal g1" aria-hidden="true"></div><div class="gumpal g2" aria-hidden="true"></div><div class="gumpal g3" aria-hidden="true"></div>
+<span class="stiker s1" aria-hidden="true">🤖</span><span class="stiker s2" aria-hidden="true">✨</span><span class="stiker s3" aria-hidden="true">🧠</span>
+<p class="chip-atas"><span aria-hidden="true">⚡</span> Gratis · Tanpa akun · Ringan di HP</p>
+<h1 class="judul-besar">Level up skill <span class="gradasi">AI</span>-mu, langsung dari HP.</h1>
+<p class="putar"><span class="sr-only">Belajar Gemini, Claude, dan Antigravity</span><span aria-hidden="true">Belajar</span> <span class="kata-putar" aria-hidden="true"><span>Gemini</span><span>Claude</span><span>Antigravity</span><span>Gemini</span></span></p>
+<p class="lead">Modul 8 sampai 10 menit, kuis seru, XP, dan badge. Mulai dari nol sampai bisa bikin agent sendiri.</p>
 <div class="aksi" id="aksi-awal">
-<a class="tombol" href="./modul/${course[0] && course[0].modul[0] ? course[0].modul[0].id : ''}">Mulai dari modul 1.1</a>
+<a class="tombol besar" href="./modul/${pertama}">Gas mulai belajar <span aria-hidden="true">→</span></a>
 <a class="tombol garis" href="./peta">Lihat peta level</a>
 </div>
-<dl class="statistik">
-<div><dt>Modul siap</dt><dd>${tersedia}</dd></div>
-<div><dt>Level</dt><dd>${course.length}</dd></div>
-<div><dt>Umur peserta</dt><dd>13+</dd></div>
-<div><dt>XP kamu</dt><dd id="xp-beranda">0</dd></div>
-</dl>
+<div class="kartu lanjut muncul" id="kartu-lanjut" hidden>
+<div class="lanjut-atas"><p class="label">Lanjut misi</p><p class="api" aria-label="Streak"><span aria-hidden="true">🔥</span> <span data-streak>0</span> hari</p></div>
+<p class="judul-lanjut" id="judul-lanjut"></p>
+<div class="xp-blok"><div class="xp-baris"><span>Level pemain <strong data-lvl>1</strong></span><span><span data-xp-sisa>0</span> XP lagi ke level berikutnya</span></div><div class="bar" aria-hidden="true"><span class="isi-bar" data-xp-bar></span></div></div>
+<a class="tombol besar" id="tautan-lanjut" href="./peta">Buka modul</a>
+</div>
 </section>
 
-<section class="kartu" id="pilih-jalur" aria-labelledby="judul-jalur">
-<h2 id="judul-jalur">Pilih jalurmu dulu</h2>
-<p>Claude.ai hanya untuk umur 18 tahun ke atas. Umur 13 sampai 17 tahun belajar lewat Gemini. Pilihan ini cuma disimpan di HP-mu.</p>
+<ul class="strip-level" aria-label="Level kursus">${strip}</ul>
+
+<section class="bento" aria-label="Sekilas">
+<div class="ubin ubin-besar muncul"><span class="angka-besar">${tersedia}</span><span>modul siap dipelajari</span><span class="ubin-ikon" aria-hidden="true">📚</span></div>
+<div class="ubin ungu muncul"><span class="angka-besar">${course.length}</span><span>level, dari nol sampai pro</span></div>
+<div class="ubin kuning muncul"><span class="angka-besar">13+</span><span>boleh ikut mulai 13 tahun</span></div>
+<div class="ubin muncul"><span class="angka-besar">Rp0</span><span>gratis, tanpa iklan</span></div>
+</section>
+
+<section class="kartu muncul" id="pilih-jalur" aria-labelledby="judul-jalur">
+<h2 id="judul-jalur">Pilih jalurmu dulu 👇</h2>
+<p>Claude.ai cuma buat umur 18+. Umur 13 sampai 17 belajar lewat Gemini. Pilihan ini cuma disimpan di HP-mu.</p>
 <div class="pilihan-jalur" data-jalur-pilih>
-<button type="button" class="tombol garis" data-jalur="remaja">Umurku 13 sampai 17</button>
-<button type="button" class="tombol garis" data-jalur="dewasa">Umurku 18 ke atas</button>
+<button type="button" class="kartu-jalur" data-jalur="remaja"><span class="emoji" aria-hidden="true">🎒</span><span class="jj">Umurku 13 sampai 17</span><span class="js">Jalur Gemini</span></button>
+<button type="button" class="kartu-jalur" data-jalur="dewasa"><span class="emoji" aria-hidden="true">💼</span><span class="jj">Umurku 18 ke atas</span><span class="js">Gemini dan Claude</span></button>
 </div>
 <p class="kecil">Di bawah 13 tahun? Kursus ini belum untukmu. Ajak guru atau orang tua belajar bareng, ya.</p>
 <p class="kecil" data-jalur-status aria-live="polite"></p>
 </section>
 
 <section aria-labelledby="judul-cara">
-<h2 id="judul-cara">Cara belajarnya</h2>
+<h2 id="judul-cara">Cara mainnya</h2>
 <ol class="langkah">
-<li><strong>Baca modul 8 sampai 10 menit.</strong> Satu ide per bagian, enak dibaca sambil rebahan.</li>
-<li><strong>Praktik di akun gratismu.</strong> Gemini untuk semua umur, Claude.ai kalau kamu 18+.</li>
-<li><strong>Jawab kuis, kumpulkan XP.</strong> Lulus kuis = modul selesai. Ada badge tiap kamu tamat satu level.</li>
+<li class="muncul"><span class="nomor" aria-hidden="true">1</span><div><strong>Baca modul singkat.</strong> 8 sampai 10 menit, satu ide per bagian. Enak dibaca sambil rebahan.</div></li>
+<li class="muncul"><span class="nomor" aria-hidden="true">2</span><div><strong>Praktik di akun gratismu.</strong> Gemini untuk semua umur, Claude.ai kalau kamu 18+.</div></li>
+<li class="muncul"><span class="nomor" aria-hidden="true">3</span><div><strong>Taklukkan kuis, kumpulkan XP.</strong> Lulus kuis = modul selesai. Tamat satu level = badge baru.</div></li>
 </ol>
 </section>
 
-<section class="kartu" aria-labelledby="judul-privasi">
-<h2 id="judul-privasi">Datamu tetap di HP-mu</h2>
-<p>Tidak ada akun, tidak ada formulir, tidak ada pelacak. XP dan progres disimpan di browser HP ini. Kalau ganti HP, pakai kode pindah di halaman <a href="./profil">Profil</a>.</p>
+<section class="kartu privasi muncul" aria-labelledby="judul-privasi">
+<h2 id="judul-privasi">🔐 Datamu tetap di HP-mu</h2>
+<p>Tidak ada akun, formulir, atau pelacak. XP dan progres disimpan di browser HP ini. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
 </section>`;
-  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body, aset, aktif: 'beranda', data: { kursus: courseIndex(course) } });
+  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda' });
 }
 
 function mapPage(course, aset) {
-  const body = `<h1>Peta level</h1>
-<p class="lead">Mulai dari Level 1 kalau kamu baru kenal AI. Modul yang sudah lulus kuis ditandai selesai.</p>
+  const body = `<h1 class="judul-besar kecil-hp">Peta <span class="gradasi">petualangan</span></h1>
+<p class="lead">Ikuti jalurnya dari Level 1. Modul yang lulus kuis berubah jadi centang hijau. 🟢</p>
 ${levelCards(course, './')}`;
   return page({ title: `Peta level · ${SITE}`, desc: 'Semua level dan modul Level Up AI.', body, aset, aktif: 'peta', data: { kursus: courseIndex(course) } });
 }
 
 function profilePage(course, aset) {
-  const body = `<h1>Profil</h1>
+  const body = `<h1 class="judul-besar kecil-hp">Profil <span class="gradasi">kamu</span></h1>
 <p class="lead">Semua angka di sini hanya ada di HP ini. Kami tidak menyimpan apa pun di server.</p>
-<section class="kartu" aria-labelledby="judul-xp">
-<h2 id="judul-xp">XP dan streak</h2>
+<section class="kartu muncul pemain" aria-labelledby="judul-xp">
+<h2 id="judul-xp">Statistik</h2>
+<div class="cincin-wrap"><div class="cincin" data-cincin aria-hidden="true"><span class="cincin-isi"><span class="lvl-kecil">LEVEL</span><strong data-lvl>1</strong></span></div>
+<div class="xp-blok"><p class="xp-baris"><span><strong id="xp-total">0</strong> XP</span><span><span data-xp-sisa>100</span> XP lagi</span></p><div class="bar" aria-hidden="true"><span class="isi-bar" data-xp-bar></span></div></div></div>
 <dl class="statistik">
-<div><dt>Total XP</dt><dd id="xp-total">0</dd></div>
 <div><dt>Modul selesai</dt><dd id="modul-selesai">0</dd></div>
-<div><dt>Streak</dt><dd id="streak">0 hari</dd></div>
+<div><dt>Streak</dt><dd><span aria-hidden="true">🔥</span> <span id="streak">0 hari</span></dd></div>
 </dl>
-<p class="kecil">+10 XP per jawaban kuis yang benar (skor terbaikmu dihitung), +20 XP tiap modul selesai, +50 XP tiap misi selesai.</p>
+<p class="kecil">+10 XP per jawaban kuis yang benar (skor terbaikmu dihitung), +20 XP tiap modul selesai, +50 XP tiap misi selesai. Tiap 100 XP naik satu level pemain.</p>
 </section>
-<section class="kartu" aria-labelledby="judul-badge">
-<h2 id="judul-badge">Badge</h2>
+<section class="kartu muncul" aria-labelledby="judul-badge">
+<h2 id="judul-badge">Koleksi badge</h2>
 <ul class="badge-daftar" id="badge-daftar"></ul>
 </section>
-<section class="kartu" aria-labelledby="judul-jalur">
+<section class="kartu muncul" aria-labelledby="judul-jalur">
 <h2 id="judul-jalur">Jalur umur</h2>
 <p>Claude.ai hanya untuk 18 tahun ke atas. Umur 13 sampai 17 tahun memakai Gemini.</p>
 <div class="pilihan-jalur" data-jalur-pilih>
-<button type="button" class="tombol garis" data-jalur="remaja">Umurku 13 sampai 17</button>
-<button type="button" class="tombol garis" data-jalur="dewasa">Umurku 18 ke atas</button>
+<button type="button" class="kartu-jalur" data-jalur="remaja"><span class="emoji" aria-hidden="true">🎒</span><span class="jj">Umurku 13 sampai 17</span><span class="js">Jalur Gemini</span></button>
+<button type="button" class="kartu-jalur" data-jalur="dewasa"><span class="emoji" aria-hidden="true">💼</span><span class="jj">Umurku 18 ke atas</span><span class="js">Gemini dan Claude</span></button>
 </div>
 <p class="kecil" data-jalur-status aria-live="polite"></p>
 </section>
-<section class="kartu" aria-labelledby="judul-pindah">
-<h2 id="judul-pindah">Pindah HP</h2>
+<section class="kartu muncul" aria-labelledby="judul-pindah">
+<h2 id="judul-pindah">📲 Pindah HP</h2>
 <p>Salin kode ini, simpan di catatan atau kirim ke dirimu sendiri, lalu tempel di HP baru. Kode hanya berisi progres kursus, tanpa nama atau data pribadi.</p>
 <label for="kode-keluar">Kode progresmu</label>
 <textarea id="kode-keluar" rows="3" readonly></textarea>
@@ -376,7 +391,7 @@ function profilePage(course, aset) {
 <button type="button" class="tombol garis" id="pakai-kode">Pakai kode ini</button>
 <p class="kecil" id="pesan-kode" aria-live="polite"></p>
 </section>
-<section class="kartu" aria-labelledby="judul-hapus">
+<section class="kartu muncul" aria-labelledby="judul-hapus">
 <h2 id="judul-hapus">Mulai dari nol</h2>
 <p>Menghapus semua XP, badge, dan progres di HP ini. Tidak bisa dibatalkan.</p>
 <button type="button" class="tombol bahaya" id="hapus-progres">Hapus progres</button>
@@ -396,29 +411,31 @@ function modulePage(course, lv, idx, aset) {
     if (s.title === null) {
       // judul (# ...) diganti header halaman; sisanya (hook) ditampilkan
       const rest = s.md.replace(/^\s*#\s+.*$/m, '');
-      if (rest.trim()) parts.push(`<div class="hook">${markdown(rest)}</div>`);
+      if (rest.trim()) parts.push(`<div class="hook muncul"><span class="stiker-label" aria-hidden="true">🎯 Hook</span>${markdown(rest)}</div>`);
       continue;
     }
     if (SKIP.test(s.title)) continue;
     if (/^kuis/i.test(s.title) && m.kuis) {
-      parts.push(`<section class="kuis" aria-labelledby="judul-kuis"><h2 id="judul-kuis">Kuis</h2>
-<p>Jawab semua soal, lalu cek. Lulus kalau benar minimal ${Math.ceil(m.kuis.length * 0.6)} dari ${m.kuis.length}.</p>
+      parts.push(`<section class="kuis" aria-labelledby="judul-kuis"><h2 id="judul-kuis"><span aria-hidden="true">🎮</span> Kuis</h2>
+<p>Jawab semua soal, lalu cek. Lulus kalau benar minimal ${Math.ceil(m.kuis.length * 0.6)} dari ${m.kuis.length}. Tiap jawaban benar +10 XP.</p>
 <form id="form-kuis" novalidate>
 ${m.kuis.map((q, qi) => `<fieldset class="soal" data-soal="${qi}"><legend><span class="no">${qi + 1}.</span> ${inline(q.q)}</legend>
-${q.opsi.map((o, oi) => `<label class="opsi"><input type="radio" name="s${qi}" value="${oi}"> <span>${inline(o)}</span></label>`).join('\n')}
+${q.opsi.map((o, oi) => `<label class="opsi"><input type="radio" name="s${qi}" value="${oi}"><span class="huruf" aria-hidden="true">${String.fromCharCode(65 + oi)}</span><span class="teks-opsi">${inline(o)}</span></label>`).join('\n')}
 <p class="umpan" hidden></p></fieldset>`).join('\n')}
-<button type="submit" class="tombol">Cek jawaban</button>
+<button type="submit" class="tombol besar">Cek jawaban</button>
 <p class="hasil" id="hasil-kuis" role="status" aria-live="polite"></p>
 </form></section>`);
       continue;
     }
-    parts.push(`<section aria-labelledby="${slug(s.title)}"><h2 id="${slug(s.title)}">${inline(s.title)}</h2>
+    parts.push(`<section class="bagian muncul" aria-labelledby="${slug(s.title)}"><h2 id="${slug(s.title)}">${inline(s.title)}</h2>
 ${markdown(s.md)}</section>`);
   }
-  const body = `<article class="modul" data-modul="${m.nomor}">
+  const body = `<div class="baca-progres" aria-hidden="true"><span></span></div>
+<article class="modul" data-modul="${m.nomor}">
 <p class="remah"><a href="../peta#level-${lv.no}">Level ${lv.no} · ${esc(lv.nama)}</a></p>
-<h1><span class="no">${m.nomor}</span> ${esc(m.judul)}</h1>
-<p class="meta">${m.durasi ? `${m.durasi} menit baca` : ''}${m.misi ? ' · Misi level' : ''}${m.diverifikasi ? ` · Fakta dicek ${esc(m.diverifikasi)}` : ''} <span class="selesai-tag" hidden>· Selesai</span></p>
+<p class="chip-modul"><span>Modul ${m.nomor}</span>${m.misi ? '<span class="tag-misi">MISI</span>' : ''}</p>
+<h1 class="judul-modul">${esc(m.judul)}</h1>
+<p class="meta"><span>⏱️ ${m.durasi ? `${m.durasi} menit` : 'singkat'}</span>${m.diverifikasi ? `<span>✅ Fakta dicek ${esc(m.diverifikasi)}</span>` : ''}<span class="selesai-tag" hidden>🏁 Selesai</span></p>
 <div class="kartu jalur-info" data-jalur-info hidden></div>
 ${parts.join('\n')}
 <nav class="pindah" aria-label="Modul sebelum dan sesudah">
@@ -427,12 +444,12 @@ ${next ? `<a class="tombol" href="./${next.id}">Lanjut ${next.nomor} →</a>` : 
 </nav>
 </article>`;
   const data = { kursus: courseIndex(course), modul: { nomor: m.nomor, misi: m.misi, kuis: m.kuis } };
-  return page({ title: `${m.nomor} ${m.judul} · ${SITE}`, desc: `Modul ${m.nomor} Level Up AI: ${m.judul}`, body, aset, depth: 1, aktif: 'peta', data });
+  return page({ title: `${m.nomor} ${m.judul} · ${SITE}`, desc: `Modul ${m.nomor} Level Up AI: ${m.judul}`, body, aset, depth: 1, aktif: 'peta', data, kelas: 'hal-modul' });
 }
 
 function notFound(aset) {
   // 404 bisa tampil di alamat mana pun, jadi pakai alamat dari akar situs.
-  const body = `<h1>Halamannya tidak ketemu</h1><p class="lead">Mungkin alamatnya salah ketik atau modulnya belum terbit.</p><p><a class="tombol" href="/peta">Ke peta level</a></p>`;
+  const body = `<p class="angka-404" aria-hidden="true">404</p><h1 class="judul-besar kecil-hp">Waduh, halamannya <span class="gradasi">nyasar</span></h1><p class="lead">Mungkin alamatnya salah ketik atau modulnya belum terbit.</p><p><a class="tombol besar" href="/peta">Ke peta level</a></p>`;
   return page({ title: `Tidak ketemu · ${SITE}`, desc: 'Halaman tidak ditemukan.', body, aset, depth: 0 })
     .replace(/(href|src)="\.\/(?!\/)/g, '$1="/').replace('data-root="./"', 'data-root="/"');
 }
