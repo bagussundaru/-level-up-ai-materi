@@ -274,7 +274,7 @@
         if (ok) benar++;
         fs.classList.add(ok ? 'benar' : 'salah');
         umpan.hidden = false;
-        umpan.textContent = (ok ? '✓ Benar. ' : '✗ Belum tepat. Jawabannya: ' + String.fromCharCode(97 + q.jawab) + ') ' + q.opsi[q.jawab].replace(/<[^>]+>/g, '') + '. ') + q.alasan.replace(/\*\*/g, '');
+        umpan.textContent = (ok ? '✓ Benar. ' : '✗ Belum tepat. Jawabannya: ' + String.fromCharCode(65 + q.jawab) + '. ' + q.opsi[q.jawab].replace(/<[^>]+>/g, '') + '. ') + q.alasan.replace(/\*\*/g, '');
       });
       var hasil = $('#hasil-kuis');
       if (kosongAda) { hasil.textContent = 'Masih ada soal yang belum dijawab.'; var f = $('fieldset .umpan:not([hidden])', form); if (f) f.parentNode.querySelector('input').focus(); return; }

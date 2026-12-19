@@ -70,6 +70,7 @@ strong { font-weight: 800; }
 .lead { font-size: 1.125rem; color: var(--redup); }
 .label { margin: 0; font-size: .75rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--ungu-terang); }
 .kecil { font-size: .875rem; color: var(--redup); }
+.nowrap { white-space: nowrap; }
 .judul-besar { font-size: clamp(2.25rem, 9vw, 3.5rem); line-height: 1.02; letter-spacing: -.035em; margin: 1rem 0 .75rem; }
 .judul-besar.kecil-hp { font-size: clamp(2rem, 8vw, 3rem); }
 .gradasi { background: linear-gradient(100deg, var(--hijau) 10%, var(--ungu-terang) 55%, var(--kuning) 95%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: kilau 6s ease-in-out infinite alternate; }
