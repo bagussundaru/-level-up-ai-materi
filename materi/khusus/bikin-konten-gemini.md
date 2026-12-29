@@ -1,14 +1,15 @@
 ---
-judul: "Ngobrol Bareng Gemini"
-ringkas: "Foto, video, spanduk, undangan, dan cerita audio dari HP, khusus ibu-ibu"
+judul: "Bikin Konten Pakai Gemini"
+ringkas: "Foto, video, spanduk, undangan, dan cerita audio, cukup dari HP. Buat siapa saja yang mau iseng-iseng bikin konten."
+label: "Untuk semua"
 diverifikasi: 2026-12-29
 ---
 
-## Halo, Ibu-ibu! 👋
+## Halo! 👋
 
-Halaman ini bahan ngobrol bareng kita tanggal 30 Desember 2026. Kita iseng-iseng bikin foto yang lebih cantik, video pendek 3 sampai 10 detik, spanduk, undangan, sampai cerita audio. Bukan cuma buat jualan, tapi juga buat arisan, acara RT, ulang tahun anak, atau sekadar berbagi resep. Semuanya cukup dari HP pakai aplikasi Gemini dan paket Google AI Plus.
+Di sini kita ngobrol santai soal Gemini. Kita iseng-iseng bikin foto yang lebih cantik, video pendek 3 sampai 10 detik, spanduk, undangan, sampai cerita audio. Bukan cuma buat jualan, tapi juga buat arisan, acara RT, ulang tahun anak, atau sekadar berbagi resep. Semuanya cukup dari HP pakai aplikasi Gemini dan paket Google AI Plus.
 
-- **Siapa yang cocok:** ibu-ibu yang baru kenalan sama AI, usia 18 tahun ke atas. Fitur video Gemini memang khusus 18+.
+- **Siapa yang cocok:** siapa saja yang baru kenalan sama AI, usia 18 tahun ke atas. Fitur video Gemini memang khusus 18+.
 - **Yang perlu disiapkan:** HP Android atau iPhone dengan aplikasi Gemini, akun Google yang sudah langganan Google AI Plus (Rp75 rb per bulan di Indonesia), aplikasi Gemini Notebook (dulu NotebookLM), kuota internet, dan 2 sampai 3 foto sendiri, misalnya foto masakan atau barang dagangan.
 - **Soal nama:** model video di Gemini sekarang namanya **Gemini Omni** (dulu Veo). Kalau nyari tulisan “Veo” nggak ketemu, buka Menu di kiri atas, lalu **Video**.
 - **Pulang bawa apa:** 1 foto baru, 1 video pendek, 1 spanduk atau undangan, dan 1 cerita audio. Caption jualan dan rencana posting seminggu jadi bonus.
@@ -17,17 +18,19 @@ Halaman ini bahan ngobrol bareng kita tanggal 30 Desember 2026. Kita iseng-iseng
 
 ## Unduh bahan
 
+Versi cetak dari acara ngobrol bareng, isinya mirip halaman ini:
+
 - [Contekan HP (PDF, 6 halaman kecil)](./unduh/Ngobrol-Bareng-Gemini-Contekan-HP.pdf)
 - [Panduan lengkap dengan 31 prompt (PDF)](./unduh/Ngobrol-Bareng-Gemini-Panduan-Lengkap.pdf)
 - [Presentasi (PowerPoint)](./unduh/Ngobrol-Bareng-Gemini-Presentasi.pptx)
 
-## Rencana ngobrol kita (sekitar 2 jam)
+## Kalau mau dicoba bareng-bareng (sekitar 2 jam)
 
 Biar nggak buru-buru, intinya cukup 2 jam; caption dan rencana seminggu jadi bonus sekitar 30 menit. Semua durasi masih perkiraan (asumsi), jadi ikuti saja suasananya.
 
 | Menit | Ngapain | Bawa pulang |
 | --- | --- | --- |
-| 0-10 | Pembukaan sambil ngeteh: kenalan, tanya “biasanya bikin konten buat apa sih, Bu?” | Tiap ibu tahu foto apa yang mau dicoba |
+| 0-10 | Pembukaan sambil ngeteh: kenalan, tanya “biasanya bikin konten buat apa sih?” | Tiap orang tahu foto apa yang mau dicoba |
 | 10-20 | Kenalan sama Gemini, cek HP dan paket AI Plus, latihan salin prompt dari WhatsApp | Semua siap cobain |
 | 20-40 | Cobain yuk 1: foto jadi lebih cantik | 1 foto baru |
 | 40-65 | Cobain yuk 2: foto jadi video pendek tegak 9:16, buat jualan atau keseharian | 1 video 3-10 detik |
@@ -40,7 +43,7 @@ Biar nggak buru-buru, intinya cukup 2 jam; caption dan rencana seminggu jadi bon
 
 Semuanya dikerjakan di HP pakai **aplikasi Gemini**, nggak perlu laptop. Langkah di Android dan iPhone sama, kecuali yang ditandai. Letak tombol diambil dari panduan resmi Google; yang tidak tertulis di panduan ditandai **(ASUMSI)**.
 
-### Sebelum ngumpul
+### Sebelum mulai
 
 1. Pasang aplikasi **Gemini** dari Play Store (Android) atau App Store (iPhone), lalu masuk pakai akun Google yang sudah langganan AI Plus.
 2. Siapkan 2 sampai 3 foto di galeri HP.
@@ -122,7 +125,7 @@ Menurut halaman resmi Google, NotebookLM ganti nama jadi **Gemini Notebook** sej
 
 Foto tidak termasuk jenis sumber di aplikasi HP. Kalau resepnya ada di foto, minta Gemini mengetik ulang resepnya dulu, lalu salin teksnya ke Gemini Notebook.
 
-**Ringkasan Video (opsional, nggak wajib dicoba waktu ngumpul):** menurut Google, aplikasi HP mungkin punya batasan untuk fitur ini. Langkah resminya lewat versi web: buka notebook.google.com di browser HP, panel **Studio**, **Ringkasan Video**, pilih format **Pendek** (sekitar 60 detik), lalu **Buat sekarang**. Pembuatannya kadang lebih dari 30 menit. Format Sinematik hanya bahasa Inggris dan untuk usia 18+.
+**Ringkasan Video (opsional, nggak wajib dicoba sekarang):** menurut Google, aplikasi HP mungkin punya batasan untuk fitur ini. Langkah resminya lewat versi web: buka notebook.google.com di browser HP, panel **Studio**, **Ringkasan Video**, pilih format **Pendek** (sekitar 60 detik), lalu **Buat sekarang**. Pembuatannya kadang lebih dari 30 menit. Format Sinematik hanya bahasa Inggris dan untuk usia 18+.
 
 > ⚠️ Ringkasan Audio dan Video buatan AI bisa kurang akurat. Dengarkan sampai habis dulu sebelum dibagikan ke grup keluarga.
 
@@ -150,13 +153,13 @@ Foto tidak termasuk jenis sumber di aplikasi HP. Kalau resepnya ada di foto, min
 
 - Resep 3 bahan dari dapur sendiri, pakai barang yang dijual.
 - “Sebelum dan sesudah”: dapur berantakan jadi rapi.
-- Rutinitas pagi ibu dalam 10 detik, dari masak sampai antar anak sekolah.
+- Rutinitas pagi dalam 10 detik, dari masak sampai antar anak sekolah.
 - Tips hemat belanja mingguan di pasar.
 - Menu bekal anak, tanpa menampilkan wajah anak.
 
 ## Kumpulan prompt siap salin
 
-Ada 31 prompt di bawah, buat jualan maupun acara sehari-hari. Caranya gampang: ketuk **Salin prompt**, tempel di Gemini, ganti isi dalam [kurung siku] dengan data Ibu sendiri, hapus kurung sikunya, lalu kirim.
+Ada 31 prompt di bawah, buat jualan maupun acara sehari-hari. Caranya gampang: ketuk **Salin prompt**, tempel di Gemini, ganti isi dalam [kurung siku] dengan data sendiri, hapus kurung sikunya, lalu kirim.
 
 ### A. Prompt foto produk
 
@@ -186,7 +189,7 @@ Buat foto promosi dari produk ini dengan latar warna [warna pastel], tambahkan t
 
 ### B. Prompt video (Menu, lalu Video, unggah foto produk dulu)
 
-Prompt video lebih pas ditulis dalam bahasa Inggris supaya gerakannya tepat, tapi kalimat yang diucapkan tetap bahasa Indonesia di dalam tanda kutip. Tenang, Bu, tinggal salin saja.
+Prompt video lebih pas ditulis dalam bahasa Inggris supaya gerakannya tepat, tapi kalimat yang diucapkan tetap bahasa Indonesia di dalam tanda kutip. Tenang, tinggal salin saja.
 
 **B1. Produk diputar perlahan (tanpa orang)**
 
@@ -199,7 +202,7 @@ No music. Soft natural room sound only. No on-screen text, no logos, no watermar
 Avoid: changing the label, extra products, hands with wrong fingers, blurry text, fast cuts.
 ```
 
-**B2. Ibu memperkenalkan produk (dengan dialog)**
+**B2. Penjual memperkenalkan produk (dengan dialog)**
 
 ```text
 Vertical 9:16 video, 10 seconds. An Indonesian woman in her 30s wearing a simple hijab, in a tidy home kitchen, holds the product from the uploaded photo. Keep the product exactly the same as the photo.
@@ -237,7 +240,7 @@ Avoid: changing the product, unrealistic magic effects, people's faces.
 **C1. Caption jualan 3 versi**
 
 ```text
-Buatkan 3 versi caption jualan singkat (maksimal 60 kata) untuk [nama produk] harga [harga]. Keunggulan asli produk: [keunggulan 1], [keunggulan 2]. Gaya bahasa ramah seperti ibu-ibu ngobrol, boleh 1-2 emoji. Akhiri dengan ajakan "Cek link-nya di bawah ya". Jangan pakai klaim berlebihan, jangan janji hasil pasti, jangan klaim menyembuhkan penyakit.
+Buatkan 3 versi caption jualan singkat (maksimal 60 kata) untuk [nama produk] harga [harga]. Keunggulan asli produk: [keunggulan 1], [keunggulan 2]. Gaya bahasa ramah seperti ngobrol sama tetangga, boleh 1-2 emoji. Akhiri dengan ajakan "Cek link-nya di bawah ya". Jangan pakai klaim berlebihan, jangan janji hasil pasti, jangan klaim menyembuhkan penyakit.
 ```
 
 **C2. Hashtag**
@@ -257,7 +260,7 @@ Buatkan 10 kalimat pembuka video yang bikin orang berhenti scroll, untuk produk 
 **D1. Rencana 7 hari**
 
 ```text
-Saya ibu rumah tangga yang jualan [nama produk] dari rumah. Buatkan rencana konten 7 hari dalam bentuk daftar per hari (bukan tabel, supaya enak dibaca di HP): hari, jenis konten (jualan / resep / tips / keseharian), ide singkat, dan foto atau video apa yang perlu saya ambil. Jualan cukup 3 hari, sisanya konten bermanfaat. Semua bisa dibuat dengan HP di rumah.
+Saya [ibu rumah tangga / mahasiswa / karyawan] yang jualan [nama produk] dari rumah. Buatkan rencana konten 7 hari dalam bentuk daftar per hari (bukan tabel, supaya enak dibaca di HP): hari, jenis konten (jualan / resep / tips / keseharian), ide singkat, dan foto atau video apa yang perlu saya ambil. Jualan cukup 3 hari, sisanya konten bermanfaat. Semua bisa dibuat dengan HP di rumah.
 ```
 
 **D2. Ide resep pakai produk**
@@ -269,7 +272,7 @@ Berikan 5 ide resep sederhana (maksimal 5 bahan, mudah didapat di warung) yang m
 **D3. Ide konten keseharian**
 
 ```text
-Berikan 10 ide video keseharian ibu rumah tangga yang ringan dan dekat dengan pembeli [nama produk], misalnya rutinitas pagi atau tips rumah. Tanpa menampilkan wajah anak. Tiap ide 1 kalimat.
+Berikan 10 ide video keseharian di rumah yang ringan dan dekat dengan pembeli [nama produk], misalnya rutinitas pagi atau tips rumah. Tanpa menampilkan wajah anak. Tiap ide 1 kalimat.
 ```
 
 ### E. Prompt membalas pembeli
@@ -297,7 +300,7 @@ Buatkan 3 versi ucapan terima kasih singkat untuk pembeli yang memberi ulasan ba
 **F1. Spanduk arisan**
 
 ```text
-Buatkan desain spanduk memanjang (rasio 3:1) untuk acara arisan ibu-ibu. Tulisan utama persis: "[ARISAN IBU-IBU RT 05 RW 02]". Tulisan kedua persis: "[Minggu, 10 Januari 2027 · Pukul 15.00 WIB · Rumah Bu Sri]". Warna cerah dan ramah, hiasan bunga sederhana di pinggir. Huruf besar, tebal, mudah dibaca dari jauh. Ejaan tulisan harus persis seperti di atas, jangan tambah tulisan lain.
+Buatkan desain spanduk memanjang (rasio 3:1) untuk acara arisan warga. Tulisan utama persis: "[ARISAN WARGA RT 05 RW 02]". Tulisan kedua persis: "[Minggu, 10 Januari 2027 · Pukul 15.00 WIB · Rumah Bu Sri]". Warna cerah dan ramah, hiasan bunga sederhana di pinggir. Huruf besar, tebal, mudah dibaca dari jauh. Ejaan tulisan harus persis seperti di atas, jangan tambah tulisan lain.
 ```
 
 **F2. Spanduk lomba 17 Agustus**
@@ -317,7 +320,7 @@ Buatkan desain banner menu tegak (rasio 2:3) untuk warung makan. Judul persis: "
 **G1. Undangan pengajian**
 
 ```text
-Buatkan undangan digital tegak (rasio 9:16) untuk pengajian rutin ibu-ibu. Tulisan persis: "[Undangan Pengajian Rutin Majelis Taklim Al-Ikhlas]", "[Jumat, 8 Januari 2027 · Ba'da Ashar]", "[Rumah Ibu Hj. Aminah, Jl. Melati No. 5]". Nuansa islami yang lembut, warna hijau dan emas, ornamen sederhana, tanpa gambar wajah orang. Ejaan tulisan harus persis.
+Buatkan undangan digital tegak (rasio 9:16) untuk pengajian rutin warga. Tulisan persis: "[Undangan Pengajian Rutin Majelis Taklim Al-Ikhlas]", "[Jumat, 8 Januari 2027 · Ba'da Ashar]", "[Rumah Ibu Hj. Aminah, Jl. Melati No. 5]". Nuansa islami yang lembut, warna hijau dan emas, ornamen sederhana, tanpa gambar wajah orang. Ejaan tulisan harus persis.
 ```
 
 **G2. Undangan ulang tahun anak**
@@ -372,7 +375,7 @@ Buatkan cerita anak pendek dalam bahasa Indonesia tentang [kucing kecil yang bel
 **I1. Resep jadi obrolan**
 
 ```text
-Bahas resep ini seperti obrolan dua ibu di dapur, bahasa Indonesia santai. Sebutkan bahan dan takaran dengan jelas, lalu langkah memasak secara berurutan.
+Bahas resep ini seperti obrolan dua orang di dapur, bahasa Indonesia santai. Sebutkan bahan dan takaran dengan jelas, lalu langkah memasak secara berurutan.
 ```
 
 **I2. Dongeng sebelum tidur**
@@ -483,7 +486,7 @@ Versi ringkas buat dibuka cepat di HP. Ada juga versi PDF di bagian Unduh bahan.
 - 3 posting jualan.
 - 4 posting resep, tips, atau keseharian.
 
-**JANGAN LUPA YA, BU**
+**JANGAN LUPA**
 
 - Jangan tulis “menyembuhkan” atau “dijamin”.
 - Barang harus sama dengan aslinya.
@@ -513,9 +516,9 @@ Fakta paket dicek dari halaman resmi Google pada 29 Desember 2026.
 | Aplikasi HP: Buat Baru; sumber PDF, situs, YouTube, file audio, teks disalin; Studio, ikon pensil di Ringkasan Audio; Download untuk offline; Android 10+ | Terverifikasi | [Aplikasi seluler Gemini Notebook](https://support.google.com/notebooklm/answer/16296687?hl=id&co=GENIE.Platform%3DAndroid) |
 | Ringkasan Audio bisa bahasa Indonesia dan Jawa (80+ bahasa) | Terverifikasi | [Ringkasan Audio](https://support.google.com/gemininotebook/answer/16212820?hl=id) |
 | Ringkasan Video: di HP mungkin terbatas; format Pendek sekitar 60 detik; bisa lebih dari 30 menit; Sinematik hanya bahasa Inggris dan 18+ | Terverifikasi | [Ringkasan Video](https://support.google.com/gemininotebook/answer/16454555?hl=id) |
-| Aplikasi Gemini Notebook bisa diinstal di Play Store Indonesia | Dicek di halaman Play Store 29 Des 2026 | Peluncuran bertahap menurut Google; cek di HP ibu-ibu |
-| Batas usia umum Gemini Notebook | Tidak dicek | Yang datang ibu-ibu dewasa; hanya fitur Sinematik dan gaya visual yang tertulis 18+ |
-| Jumlah video per hari untuk AI Plus | Tidak diumumkan | Google tidak menyebut angka; jangan janjikan angka ke ibu-ibu |
+| Aplikasi Gemini Notebook bisa diinstal di Play Store Indonesia | Dicek di halaman Play Store 29 Des 2026 | Peluncuran bertahap menurut Google; cek di HP masing-masing |
+| Batas usia umum Gemini Notebook | Tidak dicek | Sasaran pembaca dewasa; hanya fitur Sinematik dan gaya visual yang tertulis 18+ |
+| Jumlah video per hari untuk AI Plus | Tidak diumumkan | Google tidak menyebut angka; jangan janjikan angka |
 | Letak pilihan rasio 9:16 di HP, nama tombol Chat baru, letak file di galeri, bahasa tampilan aplikasi Gemini Notebook | Asumsi | Tidak tertulis di panduan; coba dulu di HP sendiri |
 | Gambar 2K cukup untuk cetak spanduk | Asumsi | Tanyakan ke tempat cetak |
 | Cara salin dan tempel dari WhatsApp | Asumsi | Cara umum di HP, bisa sedikit berbeda per merek HP |

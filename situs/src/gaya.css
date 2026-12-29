@@ -309,3 +309,34 @@ textarea:focus { border-color: var(--hijau); }
 .daftar-isi li { margin: .25rem 0; }
 .khusus-kartu { border-color: var(--kuning); box-shadow: 4px 4px 0 var(--kuning); }
 .salin-status:empty { display: none; }
+
+/* ---------- Tema "laguna" untuk halaman khusus: santai, teduh, kontras tinggi ----------
+   Pasir #F4ECDD, kartu #FFFAF1, laut dalam #10393C (teks), laguna #0D6B6E (tautan, tombol),
+   daun kelapa #2E6B45, mangga #F0B44C, koral #B5452A (aksen hemat). Semua pasangan teks ≥ 4.5:1. */
+body.hal-khusus {
+  --malam: #F4ECDD; --malam-2: #EDE2CE; --panel: #FFFAF1; --panel-2: #E6F0EC; --garis: #CDBB9A;
+  --teks: #10393C; --redup: #3B5B59; --hijau: #0D6B6E; --hijau-muda: #0A5658;
+  --ungu: #2E6B45; --ungu-terang: #2E6B45; --kuning: #B5452A; --merah: #B5452A;
+  --bayang: 4px 4px 0 rgba(46, 107, 69, .28);
+  background:
+    radial-gradient(50rem 26rem at 110% -10%, rgba(13, 107, 110, .12), transparent 60%),
+    radial-gradient(36rem 22rem at -20% 30%, rgba(240, 180, 76, .14), transparent 60%),
+    var(--malam);
+}
+.hal-khusus .pita { background: #10393C; color: #FFFAF1; }
+.hal-khusus .kepala { background: rgba(244, 236, 221, .94); border-bottom: 1px solid rgba(205, 187, 154, .8); }
+.hal-khusus .logo { box-shadow: 3px 3px 0 #F0B44C; }
+.hal-khusus .xp-pil { background: #F0B44C; color: #10393C; box-shadow: 3px 3px 0 rgba(46, 107, 69, .35); }
+.hal-khusus .xp-pil:hover { color: #10393C; }
+.hal-khusus .menu { background: rgba(255, 250, 241, .97); box-shadow: 0 10px 30px rgba(16, 57, 60, .18); }
+.hal-khusus .lewati { background: #10393C; color: #FFFAF1; }
+.hal-khusus .tombol { box-shadow: 4px 4px 0 rgba(46, 107, 69, .35); }
+.hal-khusus .tombol:hover { box-shadow: 5px 5px 0 rgba(46, 107, 69, .35); }
+.hal-khusus .tombol.garis { box-shadow: 4px 4px 0 rgba(13, 107, 110, .18); }
+.hal-khusus .tombol.garis:hover { background: rgba(13, 107, 110, .08); }
+.hal-khusus blockquote { border-left-color: #B5452A; }
+.hal-khusus pre { border-color: #B9D3CB; }
+.hal-khusus th { background: #EDE2CE; }
+.hal-khusus .bagian > h2::before { box-shadow: 3px 3px 0 #F0B44C; }
+.hal-khusus .baca-progres span { background: linear-gradient(90deg, #0D6B6E, #2E6B45, #F0B44C); }
+.hal-khusus ::selection { background: #F0B44C; color: #10393C; }

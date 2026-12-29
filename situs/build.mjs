@@ -293,7 +293,7 @@ ${ada ? `<div class="kemajuan"><div class="bar" aria-hidden="true"><span class="
 }
 
 function homePage(course, aset, khusus = []) {
-  const khususKartu = khusus.map((k) => `<section class="kartu khusus-kartu muncul" aria-labelledby="judul-k-${k.id}"><p class="label">Khusus ibu-ibu</p><h2 id="judul-k-${k.id}">${esc(k.judul)} ☕</h2><p>${esc(k.ringkas)}</p><p><a class="tombol" href="./${k.id}">Buka bahannya <span aria-hidden="true">→</span></a></p></section>`).join('\n');
+  const khususKartu = khusus.map((k) => `<section class="kartu khusus-kartu muncul" aria-labelledby="judul-k-${k.id}"><p class="label">${esc(k.label)}</p><h2 id="judul-k-${k.id}">${esc(k.judul)} 🌺</h2><p>${esc(k.ringkas)}</p><p><a class="tombol" href="./${k.id}">Coba sekarang <span aria-hidden="true">→</span></a></p></section>`).join('\n');
   const tersedia = course.reduce((n, l) => n + l.modul.length, 0);
   const pertama = course[0] && course[0].modul[0] ? course[0].modul[0].id : '';
   const strip = course.map((l) => `<li><a class="chip-level${l.modul.length ? '' : ' kunci'}" href="./peta#level-${l.no}"><span aria-hidden="true">${LEVEL_IKON[l.no] || '✨'}</span> <span>Lv ${l.no} · ${esc(l.nama)}</span></a></li>`).join('');
@@ -462,7 +462,7 @@ function loadKhusus() {
   return readdirSync(KHUSUS).filter((f) => /^[a-z0-9-]+\.md$/.test(f)).map((f) => {
     const { data, body } = frontmatter(readFileSync(join(KHUSUS, f), 'utf8'));
     if (!data.judul) warn(`khusus/${f}: frontmatter tanpa judul`);
-    return { id: f.replace(/\.md$/, ''), judul: data.judul || f, ringkas: data.ringkas || '', diverifikasi: data.diverifikasi || null, secs: sections(body) };
+    return { id: f.replace(/\.md$/, ''), judul: data.judul || f, ringkas: data.ringkas || '', label: data.label || 'Spesial', diverifikasi: data.diverifikasi || null, secs: sections(body) };
   });
 }
 export function withCopyButtons(html) {
@@ -476,7 +476,7 @@ function khususPage(k, course, aset) {
 ${withCopyButtons(markdown(s.md))}</section>`);
   const body = `<div class="baca-progres" aria-hidden="true"><span></span></div>
 <article class="modul khusus">
-<p class="chip-modul"><span>Khusus ibu-ibu</span></p>
+<p class="chip-modul"><span>${esc(k.label)}</span></p>
 <h1 class="judul-modul">${esc(k.judul)}</h1>
 ${k.ringkas ? `<p class="lead">${esc(k.ringkas)}</p>` : ''}
 <p class="meta"><span>📱 Semua dari HP</span>${k.diverifikasi ? `<span>✅ Fakta dicek ${esc(k.diverifikasi)}</span>` : ''}</p>
