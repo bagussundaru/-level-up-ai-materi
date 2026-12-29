@@ -9,6 +9,7 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 - Bagian `## Perlu dicek ulang` tidak ditampilkan ke peserta (catatan untuk penyusun).
 - Progres, XP, badge, streak, dan pilihan jalur umur disimpan di `localStorage` HP peserta. Tidak ada login, server, database, cookie, atau analitik.
 - Pindah HP: halaman Profil membuat kode `LUAI1.…` berisi progres saja (tanpa data pribadi). Kode dari HP lama ditempel di HP baru.
+- File di `materi/khusus/*.md` jadi halaman sendiri di akar situs (tanpa kuis dan XP). Blok kode di sana tampil sebagai prompt dengan tombol Salin. Gambar memakai `![alt](./gambar/nama.jpg)` dari `situs/src/gambar/`, file unduhan dari `situs/src/unduh/`.
 - Level tanpa modul (3 sampai 6) tampil sebagai "Segera hadir" dengan daftar judul dari `README.md` level itu.
 
 ## Halaman
@@ -19,6 +20,7 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 | `/peta` | Semua level dan modul, dengan tanda selesai |
 | `/modul/1-4` | Satu modul + kuis interaktif |
 | `/profil` | XP, streak, badge, jalur umur, kode pindah HP, hapus progres |
+| `/ngobrol-bareng-gemini` | Halaman khusus dari `materi/khusus/`: bahan ngobrol bareng ibu-ibu, tiap prompt punya tombol Salin |
 
 ## Aturan XP
 

@@ -298,3 +298,14 @@ textarea:focus { border-color: var(--hijau); }
   .gumpal, .stiker, .baca-progres { display: none; }
 }
 [hidden] { display: none !important; }
+
+/* ---------- Halaman khusus (Ngobrol Bareng Gemini) ---------- */
+.gambar { margin: 1rem auto; max-width: 15rem; }
+.gambar img { display: block; width: 100%; height: auto; border-radius: 16px; border: var(--tebal); background: var(--panel-2); }
+.prompt-salin { margin: 0 0 1.25rem; }
+.prompt-salin pre { margin: 0 0 .625rem; white-space: pre-wrap; word-break: break-word; font-size: .875rem; }
+.salin-prompt { width: 100%; }
+.daftar-isi ol { margin: 0 0 .75rem; padding-left: 1.25rem; }
+.daftar-isi li { margin: .25rem 0; }
+.khusus-kartu { border-color: var(--kuning); box-shadow: 4px 4px 0 var(--kuning); }
+.salin-status:empty { display: none; }

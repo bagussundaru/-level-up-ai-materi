@@ -3,7 +3,7 @@
 //   node build.mjs            -> menulis situs/dist
 //   node build.mjs --strict   -> gagal kalau ada modul yang kuisnya tidak terbaca
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync, copyFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 
@@ -51,7 +51,7 @@ export function markdown(md) {
   const lines = md.replace(/\r\n?/g, '\n').split('\n');
   const out = [];
   let i = 0;
-  const isBlockStart = (l) => /^(#{1,6}\s|```|>|\s*([-*]|\d+\.)\s|\|)/.test(l) || /^-{3,}\s*$/.test(l);
+  const isBlockStart = (l) => /^(#{1,6}\s|```|>|\s*([-*]|\d+\.)\s|\||!\[)/.test(l) || /^-{3,}\s*$/.test(l);
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) { i++; continue; }
@@ -69,6 +69,11 @@ export function markdown(md) {
       i++; continue;
     }
     if (/^-{3,}\s*$/.test(line)) { out.push('<hr>'); i++; continue; }
+    if ((m = line.match(/^!\[([^\]]*)\]\((\.\/[\w./-]+\.(?:jpe?g|png|webp|svg))\)\s*$/i))) {
+      // Gambar lokal saja (folder situs/src/gambar), supaya cocok dengan CSP img-src 'self'.
+      out.push(`<figure class="gambar"><img src="${esc(m[2])}" alt="${esc(m[1])}" loading="lazy" decoding="async"></figure>`);
+      i++; continue;
+    }
     if (line.startsWith('>')) {
       const buf = [];
       while (i < lines.length && lines[i].startsWith('>')) buf.push(lines[i++].replace(/^>\s?/, ''));
@@ -287,7 +292,8 @@ ${ada ? `<div class="kemajuan"><div class="bar" aria-hidden="true"><span class="
   }).join('\n');
 }
 
-function homePage(course, aset) {
+function homePage(course, aset, khusus = []) {
+  const khususKartu = khusus.map((k) => `<section class="kartu khusus-kartu muncul" aria-labelledby="judul-k-${k.id}"><p class="label">Khusus ibu-ibu</p><h2 id="judul-k-${k.id}">${esc(k.judul)} ☕</h2><p>${esc(k.ringkas)}</p><p><a class="tombol" href="./${k.id}">Buka bahannya <span aria-hidden="true">→</span></a></p></section>`).join('\n');
   const tersedia = course.reduce((n, l) => n + l.modul.length, 0);
   const pertama = course[0] && course[0].modul[0] ? course[0].modul[0].id : '';
   const strip = course.map((l) => `<li><a class="chip-level${l.modul.length ? '' : ' kunci'}" href="./peta#level-${l.no}"><span aria-hidden="true">${LEVEL_IKON[l.no] || '✨'}</span> <span>Lv ${l.no} · ${esc(l.nama)}</span></a></li>`).join('');
@@ -331,6 +337,7 @@ function homePage(course, aset) {
 <p class="kecil" data-jalur-status aria-live="polite"></p>
 </section>
 
+${khususKartu}
 <section aria-labelledby="judul-cara">
 <h2 id="judul-cara">Cara mainnya</h2>
 <ol class="langkah">
@@ -447,6 +454,39 @@ ${next ? `<a class="tombol" href="./${next.id}">Lanjut ${next.nomor} →</a>` : 
   return page({ title: `${m.nomor} ${m.judul} · ${SITE}`, desc: `Modul ${m.nomor} Level Up AI: ${m.judul}`, body, aset, depth: 1, aktif: 'peta', data, kelas: 'hal-modul' });
 }
 
+// ---------- Halaman khusus (materi/khusus/*.md) ----------
+// Bahan acara tatap muka, di luar level kursus. Tiap blok kode jadi prompt dengan tombol Salin.
+const KHUSUS = join(MATERI, 'khusus');
+function loadKhusus() {
+  if (!existsSync(KHUSUS)) return [];
+  return readdirSync(KHUSUS).filter((f) => /^[a-z0-9-]+\.md$/.test(f)).map((f) => {
+    const { data, body } = frontmatter(readFileSync(join(KHUSUS, f), 'utf8'));
+    if (!data.judul) warn(`khusus/${f}: frontmatter tanpa judul`);
+    return { id: f.replace(/\.md$/, ''), judul: data.judul || f, ringkas: data.ringkas || '', diverifikasi: data.diverifikasi || null, secs: sections(body) };
+  });
+}
+export function withCopyButtons(html) {
+  return html.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (_, code) =>
+    `<div class="prompt-salin"><pre><code>${code}</code></pre><button type="button" class="tombol garis salin-prompt">📋 Salin prompt</button></div>`);
+}
+function khususPage(k, course, aset) {
+  const secs = k.secs.filter((s) => s.title && !SKIP.test(s.title));
+  const isi = secs.map((s) => `<li><a href="#${slug(s.title)}">${inline(s.title)}</a></li>`).join('');
+  const parts = secs.map((s) => `<section class="bagian muncul" aria-labelledby="${slug(s.title)}"><h2 id="${slug(s.title)}">${inline(s.title)}</h2>
+${withCopyButtons(markdown(s.md))}</section>`);
+  const body = `<div class="baca-progres" aria-hidden="true"><span></span></div>
+<article class="modul khusus">
+<p class="chip-modul"><span>Khusus ibu-ibu</span></p>
+<h1 class="judul-modul">${esc(k.judul)}</h1>
+${k.ringkas ? `<p class="lead">${esc(k.ringkas)}</p>` : ''}
+<p class="meta"><span>📱 Semua dari HP</span>${k.diverifikasi ? `<span>✅ Fakta dicek ${esc(k.diverifikasi)}</span>` : ''}</p>
+<nav class="kartu daftar-isi" aria-label="Daftar isi"><h2>Mau loncat ke mana?</h2><ol>${isi}</ol></nav>
+${parts.join('\n')}
+<p class="kecil salin-status" role="status" aria-live="polite"></p>
+</article>`;
+  return page({ title: `${k.judul} · ${SITE}`, desc: k.ringkas || k.judul, body, aset, depth: 0, data: { kursus: courseIndex(course) }, kelas: 'hal-modul hal-khusus' });
+}
+
 function notFound(aset) {
   // 404 bisa tampil di alamat mana pun, jadi pakai alamat dari akar situs.
   const body = `<p class="angka-404" aria-hidden="true">404</p><h1 class="judul-besar kecil-hp">Waduh, halamannya <span class="gradasi">nyasar</span></h1><p class="lead">Mungkin alamatnya salah ketik atau modulnya belum terbit.</p><p><a class="tombol besar" href="/peta">Ke peta level</a></p>`;
@@ -470,13 +510,21 @@ export function build() {
   mkdirSync(join(OUT, 'modul'), { recursive: true });
   const aset = { css: hashName('gaya.css', 'css'), js: hashName('app.js', 'js') };
   for (const f of ['favicon.svg', 'manifest.webmanifest']) copyFileSync(join(SRC, f), join(OUT, f));
-  writeFileSync(join(OUT, 'index.html'), homePage(course, aset));
+  const khusus = loadKhusus();
+  for (const dir of ['gambar', 'unduh']) {
+    const from = join(SRC, dir);
+    if (!existsSync(from)) continue;
+    mkdirSync(join(OUT, dir), { recursive: true });
+    for (const f of readdirSync(from)) copyFileSync(join(from, f), join(OUT, dir, basename(f)));
+  }
+  writeFileSync(join(OUT, 'index.html'), homePage(course, aset, khusus));
+  for (const k of khusus) writeFileSync(join(OUT, `${k.id}.html`), khususPage(k, course, aset));
   writeFileSync(join(OUT, 'peta.html'), mapPage(course, aset));
   writeFileSync(join(OUT, 'profil.html'), profilePage(course, aset));
   writeFileSync(join(OUT, '404.html'), notFound(aset));
   let n = 0;
   for (const lv of course) lv.modul.forEach((_, i) => { writeFileSync(join(OUT, 'modul', `${lv.modul[i].id}.html`), modulePage(course, lv, i, aset)); n++; });
-  console.log(`Selesai: ${n} modul, ${course.length} level, ${warnings.length} peringatan -> ${OUT}`);
+  console.log(`Selesai: ${n} modul, ${course.length} level, ${khusus.length} halaman khusus, ${warnings.length} peringatan -> ${OUT}`);
   return { course, warnings };
 }
 

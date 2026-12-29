@@ -319,12 +319,36 @@
     tampilJalur(s); tampilPeta(s); tampilBeranda(s); tampilProfil(s); tampilModul(s);
   }
 
+  // ---------- Tombol salin prompt (halaman khusus) ----------
+  function pasangSalinPrompt() {
+    var status = $('.salin-status');
+    $$('.salin-prompt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var kode = b.parentNode.querySelector('code');
+        var isi = kode ? kode.textContent : '';
+        var label = b.textContent;
+        var berhasil = function () {
+          b.textContent = '✓ Tersalin, tinggal tempel di Gemini';
+          teks(status, 'Prompt disalin. Buka Gemini, tekan lama kotak ketik, lalu Tempel.');
+          clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = label; }, 2500);
+        };
+        var gagal = function () {
+          var r = document.createRange(); r.selectNodeContents(kode);
+          var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          teks(status, 'Teksnya sudah ditandai. Tekan lama lalu pilih Salin.');
+        };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(isi).then(berhasil, gagal);
+        else gagal();
+      });
+    });
+  }
+
   var sudahMulai = false;
   function mulai() {
     if (sudahMulai) return; sudahMulai = true;
     var s = baca();
     if (data.modul) { catatHari(s); simpan(s); }
-    pasangJalur(); pasangProfil(); pasangKuis(); perbaruiSemua();
+    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); perbaruiSemua();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 })();
