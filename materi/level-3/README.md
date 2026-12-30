@@ -2,6 +2,8 @@
 
 **Untuk:** Profesional, mahasiswa tingkat akhir, admin UMKM  
 **Target modul:** umum
+**Prasyarat:** Lulus Level 2. Terbiasa menulis prompt yang jelas.  
+**Perangkat:** HP atau laptop, akun Google. Beberapa praktik lebih nyaman di laptop.
 
 Menyambungkan AI ke aplikasi sehari-hari, memakai dan menulis Agent Skills, membuat dokumen, dan merancang alur kerja otomatis.
 
@@ -14,3 +16,9 @@ Menyambungkan AI ke aplikasi sehari-hari, memakai dan menulis Agent Skills, memb
 | 3.5 | Misi Level 3: laporan mingguan otomatis dengan cek manusia | `3.5-misi-laporan-mingguan.md` |
 
 Status tiap modul dilacak lewat issue berlabel `level-{lv}`.
+
+## FAQ
+
+**Kapan terbit?** Modulnya sedang disusun. Pantau halaman Peta.
+
+**Perlu bisa coding?** Tidak. Level 3 fokus ke otomasi dan skill tanpa coding.

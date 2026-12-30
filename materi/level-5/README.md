@@ -2,6 +2,8 @@
 
 **Untuk:** Developer  
 **Target modul:** developer
+**Prasyarat:** Lulus Level 4. Bisa menjalankan kode Python sederhana.  
+**Perangkat:** Laptop atau komputer, akun Google untuk Google AI Studio, editor kode.
 
 Memanggil Gemini API, tool use, membangun agent, RAG, memori, dan evaluasi.
 
@@ -18,3 +20,7 @@ Status tiap modul dilacak lewat issue berlabel `level-{lv}`.
 ## Peserta 13 sampai 17 tahun
 
 Jalur Claude hanya untuk 18 tahun ke atas. Batas umur Antigravity, Google AI Studio, dan GitHub belum diverifikasi, jadi jalur untuk peserta 13 sampai 17 tahun di level ini ditetapkan setelah batasnya dicek dan dicatat di `FAKTA-PRODUK.md`.
+
+## FAQ
+
+**Kapan terbit?** Modulnya sedang disusun. Pantau halaman Peta.
