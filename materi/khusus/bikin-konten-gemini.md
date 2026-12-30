@@ -3,6 +3,7 @@ judul: "Bikin Konten Pakai Gemini"
 ringkas: "Foto, video, spanduk, undangan, dan cerita audio, cukup dari HP. Buat siapa saja yang mau iseng-iseng bikin konten."
 label: "Untuk semua"
 diverifikasi: 2026-12-29
+biaya: "Butuh paket Google AI Plus (berbayar)"
 ---
 
 ## Halo! 👋
