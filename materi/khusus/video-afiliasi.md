@@ -89,5 +89,5 @@ Video bagus lahir dari prompt yang jelas dan kebiasaan cek fakta. Lima langkah p
 
 **Boleh pakai Claude?** Boleh, kalau umurmu 18 tahun ke atas. Claude versi gratis juga bagus untuk naskah dan caption.
 
-**Progres belajarku disimpan di mana?** Di HP-mu saja. Tidak ada akun, formulir, atau pelacak. Ganti HP? Pakai kode pindah di [Profil](./profil).
+**Progres belajarku disimpan di mana?** Di HP-mu saja. Tidak ada akun atau formulir. Kunjungan hanya dihitung secara anonim, tanpa data pribadi. Ganti HP? Pakai kode pindah di [Profil](./profil).
 

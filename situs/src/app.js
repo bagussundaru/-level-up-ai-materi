@@ -1,5 +1,5 @@
 /* Level Up AI: progres, XP, badge, kuis. Semua disimpan di localStorage HP peserta.
-   Tanpa server, tanpa akun, tanpa pelacak. */
+   Tanpa server dan tanpa akun. Statistik kunjungan anonim lewat Vercel Web Analytics (skrip terpisah). */
 (function () {
   'use strict';
   var KUNCI = 'levelupai:v1';
