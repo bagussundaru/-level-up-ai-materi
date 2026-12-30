@@ -324,6 +324,7 @@
   function tampilPemain(s) {
     var xp = hitungXP(s), lvl = Math.floor(xp / 100) + 1, sisa = 100 - (xp % 100);
     $$('[data-xp]').forEach(function (e) { teks(e, String(xp)); });
+    rayakanXP(xp);
     $$('[data-lvl]').forEach(function (e) { teks(e, String(lvl)); });
     $$('[data-xp-sisa]').forEach(function (e) { teks(e, String(sisa)); });
     $$('[data-xp-bar]').forEach(function (e) { e.style.width = (xp % 100) + '%'; });
@@ -346,9 +347,9 @@
         var isi = kode ? kode.textContent : '';
         var label = b.textContent;
         var berhasil = function () {
-          b.textContent = '✓ Tersalin, tinggal tempel di Gemini';
+          b.textContent = '✓ Tersalin, tinggal tempel di Gemini'; b.classList.add('berhasil');
           teks(status, 'Prompt disalin. Buka Gemini, tekan lama kotak ketik, lalu Tempel.');
-          clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = label; }, 2500);
+          clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = label; b.classList.remove('berhasil'); }, 2500);
         };
         var gagal = function () {
           var r = document.createRange(); r.selectNodeContents(kode);
@@ -467,12 +468,102 @@
     });
   }
 
+  // ---------- Gerak dan interaksi (ringan, menghormati pengaturan kurangi gerak) ----------
+  function hitungNaik(el, target, akhiran) {
+    var mulaiT = null, dur = 700;
+    function langkah(t) {
+      if (mulaiT === null) mulaiT = t;
+      var k = Math.min(1, (t - mulaiT) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(target * e) + akhiran;
+      if (k < 1) requestAnimationFrame(langkah);
+    }
+    requestAnimationFrame(langkah);
+  }
+  function pasangGerak() {
+    $$('.tujuan, .bento, .strip-level').forEach(function (g) {
+      Array.prototype.forEach.call(g.children, function (c, i) {
+        c.style.setProperty('--i', String(i));
+        if (c.classList.contains('muncul')) c.style.setProperty('--tunda', (i * 80) + 'ms');
+      });
+    });
+    var kepala = $('.kepala');
+    if (kepala) {
+      var antre = false;
+      var cekGulir = function () { antre = false; kepala.classList.toggle('digulir', (window.scrollY || 0) > 8); };
+      window.addEventListener('scroll', function () { if (!antre) { antre = true; requestAnimationFrame(cekGulir); } }, { passive: true });
+      cekGulir();
+    }
+    if (!gerakOK()) return;
+    var adaIO = 'IntersectionObserver' in window;
+    var dukungTimeline = window.CSS && CSS.supports && CSS.supports('animation-timeline: view()');
+    if (!dukungTimeline && adaIO) {
+      document.documentElement.classList.add('js-muncul');
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('tampak'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+      $$('.muncul').forEach(function (el) { io.observe(el); });
+    }
+    if (adaIO) {
+      var ioAngka = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          ioAngka.unobserve(e.target);
+          var m = /^(\d+)(.*)$/.exec(e.target.textContent.trim());
+          if (m && +m[1] > 1) hitungNaik(e.target, +m[1], m[2]);
+        });
+      }, { threshold: 0.6 });
+      $$('.angka-besar').forEach(function (el) { ioAngka.observe(el); });
+    }
+    document.addEventListener('pointerdown', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('.tombol, .ubin-tujuan, .opsi, .chip-level, .menu a, .kartu-jalur') : null;
+      if (!t) return;
+      var r = t.getBoundingClientRect();
+      t.classList.add('riak');
+      var g = document.createElement('span'); g.className = 'gelombang'; g.setAttribute('aria-hidden', 'true');
+      g.style.setProperty('--rx', (ev.clientX - r.left) + 'px');
+      g.style.setProperty('--ry', (ev.clientY - r.top) + 'px');
+      g.style.setProperty('--rs', String(Math.ceil(Math.sqrt(r.width * r.width + r.height * r.height) / 6) + 1));
+      t.appendChild(g);
+      setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 650);
+    }, { passive: true });
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      $$('.kartu, .ubin, .ubin-tujuan').forEach(function (el) { el.classList.add('sorot'); });
+      var raf = 0, sasaran = null, px = 0, py = 0;
+      document.addEventListener('pointermove', function (ev) {
+        var el = ev.target && ev.target.closest ? ev.target.closest('.sorot') : null;
+        if (!el) return;
+        sasaran = el; px = ev.clientX; py = ev.clientY;
+        if (!raf) raf = requestAnimationFrame(function () {
+          raf = 0; var r = sasaran.getBoundingClientRect();
+          sasaran.style.setProperty('--mx', (px - r.left) + 'px');
+          sasaran.style.setProperty('--my', (py - r.top) + 'px');
+        });
+      }, { passive: true });
+    }
+  }
+  var xpLalu = null;
+  function rayakanXP(xp) {
+    if (xpLalu !== null && xp > xpLalu && gerakOK()) {
+      var tambah = xp - xpLalu;
+      $$('.xp-pil').forEach(function (pil) {
+        pil.classList.remove('naik'); void pil.offsetWidth; pil.classList.add('naik');
+        var r = pil.getBoundingClientRect();
+        var f = document.createElement('span'); f.className = 'xp-terbang'; f.setAttribute('aria-hidden', 'true');
+        f.textContent = '+' + tambah + ' XP';
+        f.style.left = Math.max(8, r.left - 8) + 'px'; f.style.top = (r.bottom + 4) + 'px';
+        document.body.appendChild(f);
+        setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 1100);
+      });
+    }
+    xpLalu = xp;
+  }
+
   var sudahMulai = false;
   function mulai() {
     if (sudahMulai) return; sudahMulai = true;
     var s = baca();
     if (data.modul) { catatHari(s); s.terakhir = data.modul.nomor; simpan(s); }
-    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); pasangRubrik(); perbaruiSemua();
+    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); pasangRubrik(); pasangGerak(); perbaruiSemua();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 })();

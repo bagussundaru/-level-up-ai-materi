@@ -427,3 +427,74 @@ th { background: #EDE2CE; }
 .hal-level .level .level-kepala, .hal-level .level .untuk, .hal-level .level .ringkas { display: none; }
 h2[id], h3[id], section[id] { scroll-margin-top: 6.5rem; }
 .sesudah-kuis { border-color: var(--hijau); }
+
+/* ---------- Gerak dan interaksi (ringan: hanya transform/opacity, tanpa pustaka) ---------- */
+/* Pindah halaman yang halus di browser yang mendukung View Transitions. */
+@view-transition { navigation: auto; }
+.kepala { view-transition-name: kepala; }
+::view-transition-old(root) { animation: vt-keluar .18s ease both; }
+::view-transition-new(root) { animation: vt-masuk .28s var(--ease) both; }
+@keyframes vt-keluar { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-masuk { from { opacity: 0; transform: translateY(10px); } }
+
+/* Kepala mengecil dan berbayang saat digulir. */
+.kepala { transition: box-shadow .25s ease, background-color .25s ease; }
+.kepala.digulir { box-shadow: 0 6px 18px rgba(16, 57, 60, .10); background: rgba(255, 250, 241, .97); }
+
+/* Muncul saat digulir untuk browser tanpa animation-timeline (dipasang lewat JS, jadi tanpa JS isi tetap terlihat). */
+.js-muncul .muncul { opacity: 0; transform: translateY(1.25rem) scale(.985); transition: opacity .55s var(--ease), transform .55s var(--ease); transition-delay: var(--tunda, 0s); }
+.js-muncul .muncul.tampak { opacity: 1; transform: none; }
+
+/* Isi grid muncul berurutan. */
+.strip-level li { animation: masuk-kecil .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes masuk-kecil { from { opacity: 0; transform: translateY(.75rem) scale(.96); } }
+
+/* Riak saat tombol atau kartu ditekan. */
+.riak { overflow: hidden; isolation: isolate; }
+.riak:not(.ubin):not(.kartu):not(.opsi) { position: relative; }
+.riak .gelombang { position: absolute; left: var(--rx); top: var(--ry); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: currentColor; opacity: .28; pointer-events: none; z-index: -1; animation: gelombang .55s ease-out forwards; }
+@keyframes gelombang { to { transform: scale(var(--rs, 30)); opacity: 0; } }
+
+/* Sorotan mengikuti kursor (hanya perangkat dengan mouse). */
+@media (hover: hover) and (pointer: fine) {
+  .sorot { --mx: 50%; --my: 50%; isolation: isolate; }
+  .sorot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(18rem circle at var(--mx) var(--my), rgba(13, 107, 110, .12), transparent 60%); opacity: 0; transition: opacity .25s ease; z-index: -1; }
+  .sorot:hover::before { opacity: 1; }
+  .ubin, .ubin-tujuan, .kartu-jalur { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
+  .ubin:hover, .ubin-tujuan:hover, .kartu-jalur:hover { transform: translateY(-3px) rotate(-.4deg); }
+}
+
+/* Pita teks berjalan. */
+.pita-jalan { overflow: hidden; margin: .5rem -1.25rem 1.25rem; padding: .625rem 0; background: var(--teks); color: var(--malam); transform: rotate(-1.2deg); border-block: 3px solid var(--mangga); }
+.pj-isi { display: flex; gap: 1rem; width: max-content; font-weight: 800; font-size: .9375rem; white-space: nowrap; animation: pita-jalan 26s linear infinite; }
+.pj-isi .titik { color: var(--mangga); }
+.pita-jalan:hover .pj-isi { animation-play-state: paused; }
+@keyframes pita-jalan { to { transform: translateX(-50%); } }
+
+/* XP bertambah: angka meletup. */
+.xp-pil.naik { animation: xp-naik .6s var(--ease); }
+@keyframes xp-naik { 0% { transform: scale(1); } 35% { transform: scale(1.18) rotate(-3deg); box-shadow: 0 0 0 6px rgba(240, 180, 76, .35); } 100% { transform: scale(1); } }
+.xp-terbang { position: fixed; z-index: 60; pointer-events: none; font-weight: 900; color: var(--hijau); font-size: 1.125rem; animation: xp-terbang 1s var(--ease) forwards; }
+@keyframes xp-terbang { from { opacity: 0; transform: translateY(0) scale(.8); } 20% { opacity: 1; transform: translateY(-.5rem) scale(1.1); } to { opacity: 0; transform: translateY(-3rem) scale(1); } }
+
+/* Centang rubrik dan pilihan kuis memantul. */
+.rubrik-daftar label { transition: background-color .2s ease, border-color .2s ease, transform .15s ease; }
+.rubrik-daftar label:active { transform: scale(.98); }
+.rubrik-daftar label:has(input:checked) { background: var(--panel-2); border-color: var(--hijau); }
+.rubrik-daftar input:checked { animation: muncul-pop .3s var(--ease); }
+.opsi { transition: transform .15s ease, border-color .2s ease, background-color .2s ease; }
+
+/* Tombol utama berkilau sesekali agar mata tertuju ke sana. */
+.tombol.besar:not(.garis) { position: relative; overflow: hidden; isolation: isolate; }
+.tombol.besar:not(.garis)::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 250, 241, .45), transparent); transform: skewX(-20deg) translateX(0); animation: kilat 4.5s ease-in-out infinite 1.5s; pointer-events: none; }
+@keyframes kilat { 0%, 70% { transform: skewX(-20deg) translateX(0); } 100% { transform: skewX(-20deg) translateX(520%); } }
+
+/* Tombol salin prompt memberi tanda berhasil. */
+.salin-prompt.berhasil { background: var(--ungu-terang); border-color: var(--ungu-terang); animation: muncul-pop .3s var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  .js-muncul .muncul { opacity: 1; transform: none; }
+  .pj-isi { animation: none; }
+  .tombol.besar:not(.garis)::after, .riak .gelombang, .xp-terbang { display: none; }
+}
