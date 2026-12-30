@@ -248,7 +248,7 @@ function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kel
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0B1020">
+<meta name="theme-color" content="#F4ECDD">
 <link rel="icon" href="${pre}favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="${pre}manifest.webmanifest">
 <link rel="stylesheet" href="${pre}${aset.css}">

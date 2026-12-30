@@ -258,7 +258,7 @@
   function konfeti() {
     if (!gerakOK()) return;
     var wadah = document.createElement('div'); wadah.className = 'konfeti'; wadah.setAttribute('aria-hidden', 'true');
-    var warna = ['#3DFFA2', '#8B5CF6', '#FFC83D', '#A78BFA', '#FFFFFF'];
+    var warna = ['#0D6B6E', '#2E6B45', '#F0B44C', '#B5452A', '#10393C'];
     for (var i = 0; i < 28; i++) {
       var p = document.createElement('i');
       p.style.setProperty('--x', (Math.random() * 2 - 1) * 46 + 'vw');
