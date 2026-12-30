@@ -711,7 +711,7 @@ export function build() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, 'modul'), { recursive: true });
   const aset = { css: hashName('gaya.css', 'css'), js: hashName('app.js', 'js') };
-  for (const f of ['favicon.svg', 'manifest.webmanifest']) copyFileSync(join(SRC, f), join(OUT, f));
+  for (const f of ['favicon.svg', 'manifest.webmanifest', 'uji-360.html', 'uji-360.css']) copyFileSync(join(SRC, f), join(OUT, f));
   const khusus = loadKhusus();
   const pengajar = loadPengajar();
   for (const dir of ['gambar', 'unduh', 'video']) {
