@@ -456,6 +456,7 @@ function modulePage(course, lv, idx, aset) {
   const prev = all[pos - 1], next = all[pos + 1];
   const parts = [];
   const ringSec = m.kuis ? m.secs.find((s) => s.title && /^ringkasan/i.test(s.title)) : null;
+  let sesudahKuis = '';
   for (const s of m.secs) {
     if (s === ringSec) continue;
     if (s.title && /^rubrik/i.test(s.title) && m.rubrik.length) {
@@ -473,8 +474,10 @@ function modulePage(course, lv, idx, aset) {
     }
     if (SKIP.test(s.title)) continue;
     if (/^kuis/i.test(s.title) && m.kuis) {
+      const ekor = ringSec ? ringSec.md.split('\n').filter((l) => /^(Lanjut|Selamat)\b/.test(l.trim())) : [];
       if (ringSec) parts.push(`<section class="kartu ringkas-kuis muncul" aria-labelledby="judul-ringkasan"><p class="label">Sebelum kuis</p><h2 id="judul-ringkasan"><span aria-hidden="true">📌</span> Ringkasan dulu</h2>
-${markdown(ringSec.md)}</section>`);
+${markdown(ringSec.md.split('\n').filter((l) => !ekor.includes(l)).join('\n'))}</section>`);
+      sesudahKuis = ekor.length ? `<div class="kartu sesudah-kuis">${markdown(ekor.join('\n\n'))}</div>` : '';
       parts.push(`<section class="kuis" aria-labelledby="judul-kuis"><h2 id="judul-kuis"><span aria-hidden="true">🎮</span> Kuis</h2>
 <p>Jawab semua soal, lalu cek. Lulus kalau benar minimal ${Math.ceil(m.kuis.length * 0.6)} dari ${m.kuis.length}. Tiap jawaban benar +10 XP.</p>
 <form id="form-kuis" novalidate>
@@ -484,6 +487,7 @@ ${q.opsi.map((o, oi) => `<label class="opsi"><input type="radio" name="s${qi}" v
 <button type="submit" class="tombol besar">Cek jawaban</button>
 <p class="hasil" id="hasil-kuis" role="status" aria-live="polite"></p>
 </form></section>`);
+      if (sesudahKuis) parts.push(sesudahKuis);
       continue;
     }
     parts.push(`<section class="bagian muncul" aria-labelledby="${slug(s.title)}"><h2 id="${slug(s.title)}">${inline(s.title)}</h2>

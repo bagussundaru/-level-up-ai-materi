@@ -432,3 +432,8 @@ body.hal-khusus {
 .jalur-belajar li.selesai .jb-no::before { font-size: 1rem; }
 .jb-teks { display: flex; flex-direction: column; min-width: 0; }
 .jb-teks strong { line-height: 1.3; }
+
+/* Rapi: judul level tidak dobel di halaman detail, jangkar tidak tertutup kepala */
+.hal-level .level .level-kepala, .hal-level .level .untuk, .hal-level .level .ringkas { display: none; }
+h2[id], h3[id], section[id] { scroll-margin-top: 6.5rem; }
+.sesudah-kuis { border-color: var(--hijau); }

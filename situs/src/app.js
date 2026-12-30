@@ -426,7 +426,8 @@
         if (!done && !pertama && no) pertama = li;
       });
       var tombol = ol.parentNode.querySelector('[data-jalur-mulai]');
-      if (tombol && pertama) { tombol.href = $('a', pertama).getAttribute('href'); tombol.textContent = 'Lanjut jalur: ' + $('strong', pertama).textContent + ' →'; }
+      var adaSelesai = $$('li.selesai', ol).length > 0;
+      if (tombol && pertama) { tombol.href = $('a', pertama).getAttribute('href'); tombol.textContent = (adaSelesai ? 'Lanjut jalur: ' : 'Mulai jalur: ') + $('strong', pertama).textContent + ' →'; }
     });
   }
   function tampilMulaiLevel(s) {
