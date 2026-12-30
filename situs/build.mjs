@@ -656,7 +656,7 @@ export function build() {
   const aset = { css: hashName('gaya.css', 'css'), js: hashName('app.js', 'js') };
   for (const f of ['favicon.svg', 'manifest.webmanifest']) copyFileSync(join(SRC, f), join(OUT, f));
   const khusus = loadKhusus();
-  for (const dir of ['gambar', 'unduh', 'uji']) {
+  for (const dir of ['gambar', 'unduh']) {
     const from = join(SRC, dir);
     if (!existsSync(from)) continue;
     mkdirSync(join(OUT, dir), { recursive: true });
