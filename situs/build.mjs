@@ -232,7 +232,7 @@ function loadCourse() {
 
 // ---------- Halaman ----------
 const SITE = 'Level Up AI';
-function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '' }) {
+function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '', indeks = true }) {
   const pre = depth ? '../'.repeat(depth) : './';
   const nav = [['', 'Beranda', 'beranda', '🏠'], ['peta', 'Peta', 'peta', '🗺️'], ['profil', 'Profil', 'profil', '🏆']]
     .map(([href, label, key, ik]) => `<a href="${pre}${href}"${aktif === key ? ' aria-current="page"' : ''}><span class="ikon" aria-hidden="true">${ik}</span><span>${label}</span></a>`).join('');
@@ -247,8 +247,7 @@ function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kel
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#F4ECDD">
+${indeks ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#F4ECDD">
 <link rel="icon" href="${pre}favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="${pre}manifest.webmanifest">
 <link rel="stylesheet" href="${pre}${aset.css}">
@@ -445,7 +444,7 @@ function profilePage(course, aset) {
 <button type="button" class="tombol bahaya" id="hapus-progres">Hapus progres</button>
 <p class="kecil" id="pesan-hapus" aria-live="polite"></p>
 </section>`;
-  return page({ title: `Profil · ${SITE}`, desc: 'XP, badge, dan jalur umurmu.', body, aset, aktif: 'profil', data: { kursus: courseIndex(course) } });
+  return page({ title: `Profil · ${SITE}`, desc: 'XP, badge, dan jalur umurmu.', body, aset, aktif: 'profil', data: { kursus: courseIndex(course) }, indeks: false });
 }
 
 const SKIP = /^(perlu dicek ulang)/i;
@@ -644,7 +643,7 @@ ${parts.join('\n')}
 function notFound(aset) {
   // 404 bisa tampil di alamat mana pun, jadi pakai alamat dari akar situs.
   const body = `<p class="angka-404" aria-hidden="true">404</p><h1 class="judul-besar kecil-hp">Waduh, halamannya <span class="gradasi">nyasar</span></h1><p class="lead">Mungkin alamatnya salah ketik atau modulnya belum terbit.</p><p><a class="tombol besar" href="/peta">Ke peta level</a></p>`;
-  return page({ title: `Tidak ketemu · ${SITE}`, desc: 'Halaman tidak ditemukan.', body, aset, depth: 0 })
+  return page({ title: `Tidak ketemu · ${SITE}`, desc: 'Halaman tidak ditemukan.', body, aset, depth: 0, indeks: false })
     .replace(/(href|src)="\.\/(?!\/)/g, '$1="/').replace('data-root="./"', 'data-root="/"');
 }
 
@@ -680,6 +679,13 @@ export function build() {
   writeFileSync(join(OUT, '404.html'), notFound(aset));
   let n = 0;
   for (const lv of course) lv.modul.forEach((_, i) => { writeFileSync(join(OUT, 'modul', `${lv.modul[i].id}.html`), modulePage(course, lv, i, aset)); n++; });
+  // Peta situs dan robots.txt supaya halaman belajar bisa ditemukan mesin pencari. Profil dan 404 tidak diindeks.
+  const DOMAIN = 'https://level-up-ai-digiterra8.vercel.app';
+  const jalur = ['/', '/peta', ...khusus.map((k) => `/${k.id}`), ...course.map((lv) => `/level/${lv.no}`)];
+  for (const lv of course) for (const m of lv.modul) jalur.push(`/modul/${m.id}`);
+  const urlset = jalur.map((u) => `  <url><loc>${DOMAIN}${u}</loc></url>`).join('\n');
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlset}\n</urlset>\n`);
+  writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${DOMAIN}/sitemap.xml\n`);
   console.log(`Selesai: ${n} modul, ${course.length} level, ${khusus.length} halaman khusus, ${warnings.length} peringatan -> ${OUT}`);
   return { course, warnings };
 }
