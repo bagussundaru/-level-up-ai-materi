@@ -7,7 +7,8 @@
 
   // ---------- Penyimpanan ----------
   var memori = null; // cadangan kalau localStorage diblokir (mode penyamaran tertentu)
-  function kosong() { return { v: 1, jalur: null, modul: {}, hari: [] }; }
+  function kosong() { return { v: 1, jalur: null, modul: {}, hari: [], terakhir: null, rubrik: {} }; }
+  var TGL = /^\d{4}-\d{2}-\d{2}$/, NOMOR = /^\d{1,2}\.\d{1,2}$/;
   function bersihkan(d) {
     // Hanya terima bentuk data yang kita kenal. Melindungi dari kode pindah yang rusak.
     var s = kosong();
@@ -15,13 +16,27 @@
     if (d.jalur === 'remaja' || d.jalur === 'dewasa') s.jalur = d.jalur;
     if (d.modul && typeof d.modul === 'object') {
       Object.keys(d.modul).forEach(function (k) {
-        if (!/^\d{1,2}\.\d{1,2}$/.test(k)) return;
+        if (!NOMOR.test(k)) return;
         var m = d.modul[k] || {};
         var b = Math.max(0, Math.min(20, parseInt(m.benar, 10) || 0));
-        s.modul[k] = { benar: b, selesai: m.selesai === true };
+        var e = { benar: b, selesai: m.selesai === true };
+        var coba = parseInt(m.coba, 10);
+        if (coba > 0) e.coba = Math.min(999, coba);
+        var akhir = parseInt(m.akhir, 10);
+        if (akhir >= 0 && akhir <= 20) e.akhir = akhir;
+        if (TGL.test(m.tgl)) e.tgl = m.tgl;
+        s.modul[k] = e;
       });
     }
-    if (Array.isArray(d.hari)) s.hari = d.hari.filter(function (h) { return /^\d{4}-\d{2}-\d{2}$/.test(h); }).slice(-60);
+    if (Array.isArray(d.hari)) s.hari = d.hari.filter(function (h) { return TGL.test(h); }).slice(-60);
+    if (typeof d.terakhir === 'string' && NOMOR.test(d.terakhir)) s.terakhir = d.terakhir;
+    if (d.rubrik && typeof d.rubrik === 'object') {
+      Object.keys(d.rubrik).forEach(function (k) {
+        if (!NOMOR.test(k) || !Array.isArray(d.rubrik[k])) return;
+        var r = d.rubrik[k].map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x >= 0 && x < 30; });
+        s.rubrik[k] = r.filter(function (x, i) { return r.indexOf(x) === i; }).sort(function (a, b) { return a - b; });
+      });
+    }
     return s;
   }
   function baca() {
@@ -74,7 +89,8 @@
       { id: 'mulai', ikon: '👣', nama: 'Langkah Pertama', cara: 'Selesaikan satu modul', dapat: selesai >= 1 },
       { id: 'sempurna', ikon: '💯', nama: 'Kuis Sempurna', cara: 'Jawab semua soal satu kuis dengan benar', dapat: sempurna },
       { id: 'misi', ikon: '⭐', nama: 'Misi Tuntas', cara: 'Selesaikan satu misi level', dapat: misi },
-      { id: 'streak3', ikon: '🔥', nama: 'Streak 3 Hari', cara: 'Belajar 3 hari berturut-turut', dapat: streak(s) >= 3 }
+      { id: 'streak3', ikon: '🔥', nama: 'Streak 3 Hari', cara: 'Belajar 3 hari berturut-turut', dapat: streak(s) >= 3 },
+      { id: 'rubrik', ikon: '📋', nama: 'Juri Jujur', cara: 'Centang semua rubrik satu misi', dapat: semuaModul.some(function (m) { return m.rubrik && s.rubrik[m.nomor] && s.rubrik[m.nomor].length >= m.rubrik; }) }
     ];
     kursus.forEach(function (l) {
       if (!l.modul.length) return;
@@ -186,7 +202,7 @@
 
   // ---------- Profil ----------
   function kodeDari(s) {
-    var json = JSON.stringify({ v: 1, jalur: s.jalur, modul: s.modul, hari: s.hari });
+    var json = JSON.stringify({ v: 1, jalur: s.jalur, modul: s.modul, hari: s.hari, terakhir: s.terakhir, rubrik: s.rubrik });
     return 'LUAI1.' + btoa(unescape(encodeURIComponent(json)));
   }
   function dariKode(kode) {
@@ -281,6 +297,7 @@
       var s = baca(), xpAwal = hitungXP(s);
       var p = s.modul[mod.nomor] || { benar: 0, selesai: false };
       p.benar = Math.max(p.benar, benar);
+      p.coba = (p.coba || 0) + 1; p.akhir = benar; p.tgl = hariIni();
       var baruSelesai = !p.selesai && benar >= lulus;
       if (benar >= lulus) p.selesai = true;
       s.modul[mod.nomor] = p; catatHari(s); simpan(s);
@@ -317,6 +334,7 @@
     var s = baca();
     tampilPemain(s);
     tampilJalur(s); tampilPeta(s); tampilBeranda(s); tampilProfil(s); tampilModul(s);
+    tampilRuang(s); tampilJalurBelajar(s); tampilMulaiLevel(s); tampilRubrik(s);
   }
 
   // ---------- Tombol salin prompt (halaman khusus) ----------
@@ -343,12 +361,117 @@
     });
   }
 
+  // ---------- Ruang belajar (Profil), jalur belajar, detail level ----------
+  function cari(nomor) { return semuaModul.filter(function (m) { return m.nomor === nomor; })[0]; }
+  function selesai(s, nomor) { return !!(s.modul[nomor] && s.modul[nomor].selesai); }
+  function tglTeks(t) {
+    var b = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var p = String(t || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + b[+p[1] - 1] + ' ' + p[0] : '';
+  }
+  function tampilRuang(s) {
+    var wadah = $('#ruang-lanjut'); if (!wadah) return;
+    var terakhir = s.terakhir && cari(s.terakhir);
+    var tujuan, label;
+    if (terakhir && !selesai(s, terakhir.nomor)) { tujuan = terakhir; label = 'Lanjut dari modul terakhir'; }
+    else { tujuan = modulBerikut(s); label = Object.keys(s.modul).length ? 'Modul berikutnya' : 'Mulai di sini'; }
+    var a = $('#ruang-tautan');
+    if (tujuan) {
+      teks($('#ruang-label'), label);
+      teks($('#ruang-judul'), tujuan.nomor + ' ' + tujuan.judul);
+      a.href = root + 'modul/' + tujuan.id; a.textContent = 'Buka modul ' + tujuan.nomor + ' →';
+    } else {
+      teks($('#ruang-label'), 'Semua beres');
+      teks($('#ruang-judul'), 'Semua modul yang sudah terbit sudah kamu selesaikan. Modul baru menyusul.');
+      a.href = root + 'peta'; a.textContent = 'Lihat peta';
+    }
+    $$('[data-progres-level]').forEach(function (li) {
+      var no = +li.getAttribute('data-progres-level');
+      var lv = kursus.filter(function (l) { return l.no === no; })[0]; if (!lv) return;
+      var n = lv.modul.filter(function (m) { return selesai(s, m.nomor); }).length;
+      teks($('.pl-angka', li), n + '/' + lv.modul.length);
+      var bar = $('.isi-bar', li); if (bar) bar.style.width = Math.round(n / lv.modul.length * 100) + '%';
+      li.classList.toggle('tamat', n === lv.modul.length);
+    });
+    var ol = $('#riwayat-kuis'); if (!ol) return;
+    ol.textContent = '';
+    var daftar = semuaModul.filter(function (m) { var p = s.modul[m.nomor]; return p && (p.coba || p.benar || p.selesai); });
+    daftar.sort(function (x, y) {
+      var a1 = (s.modul[x.nomor].tgl || ''), b1 = (s.modul[y.nomor].tgl || '');
+      return a1 < b1 ? 1 : a1 > b1 ? -1 : 0;
+    });
+    daftar.forEach(function (m) {
+      var p = s.modul[m.nomor];
+      var li = document.createElement('li'); li.className = p.selesai ? 'lulus' : 'belum';
+      var a2 = document.createElement('a'); a2.href = root + 'modul/' + m.id;
+      var j = document.createElement('strong'); j.textContent = m.nomor + ' ' + m.judul;
+      var ket = document.createElement('span'); ket.className = 'kecil';
+      var bagian = [];
+      if (typeof p.akhir === 'number') bagian.push('Terakhir ' + p.akhir + '/' + m.soal);
+      bagian.push('Terbaik ' + p.benar + '/' + m.soal);
+      if (p.coba) bagian.push(p.coba + 'x coba');
+      if (p.tgl) bagian.push(tglTeks(p.tgl));
+      ket.textContent = (p.selesai ? '✓ Lulus · ' : '↻ Belum lulus · ') + bagian.join(' · ');
+      a2.appendChild(j); a2.appendChild(ket); li.appendChild(a2); ol.appendChild(li);
+    });
+    var kosongEl = $('#riwayat-kosong'); if (kosongEl) kosongEl.hidden = daftar.length > 0;
+  }
+  function tampilJalurBelajar(s) {
+    $$('[data-jalur-belajar]').forEach(function (ol) {
+      var pertama = null;
+      $$('li', ol).forEach(function (li) {
+        var no = li.getAttribute('data-modul');
+        var done = no ? selesai(s, no) : false;
+        li.classList.toggle('selesai', done);
+        teks($('.status-teks', li), done ? ' · Selesai ✓' : '');
+        if (!done && !pertama && no) pertama = li;
+      });
+      var tombol = ol.parentNode.querySelector('[data-jalur-mulai]');
+      if (tombol && pertama) { tombol.href = $('a', pertama).getAttribute('href'); tombol.textContent = 'Lanjut jalur: ' + $('strong', pertama).textContent + ' →'; }
+    });
+  }
+  function tampilMulaiLevel(s) {
+    $$('[data-mulai-level]').forEach(function (a) {
+      var no = +a.getAttribute('data-mulai-level');
+      var lv = kursus.filter(function (l) { return l.no === no; })[0]; if (!lv) return;
+      var b = lv.modul.filter(function (m) { return !selesai(s, m.nomor); })[0];
+      var mulai2 = lv.modul.some(function (m) { return s.modul[m.nomor]; });
+      if (!b) { a.href = root + 'profil'; a.textContent = '🏆 Level ' + no + ' tamat, lihat badge'; }
+      else { a.href = root + 'modul/' + b.id; a.textContent = (mulai2 ? 'Lanjut modul ' + b.nomor : 'Mulai Level ' + no) + ' →'; }
+    });
+  }
+  function tampilRubrik(s) {
+    $$('[data-rubrik]').forEach(function (sec) {
+      var k = sec.getAttribute('data-rubrik'), sudah = s.rubrik[k] || [];
+      var kotak = $$('input[type="checkbox"]', sec);
+      kotak.forEach(function (c) { c.checked = sudah.indexOf(+c.value) >= 0; });
+      var n = kotak.filter(function (c) { return c.checked; }).length;
+      teks($('.rubrik-status', sec), n === kotak.length ? '🎉 ' + n + ' dari ' + n + ' beres. Misimu lengkap, sekarang kerjakan kuisnya.' : n + ' dari ' + kotak.length + ' beres');
+      sec.classList.toggle('lengkap', n === kotak.length);
+    });
+  }
+  function pasangRubrik() {
+    $$('[data-rubrik]').forEach(function (sec) {
+      var k = sec.getAttribute('data-rubrik');
+      $$('input[type="checkbox"]', sec).forEach(function (c) {
+        c.addEventListener('change', function () {
+          var st = baca();
+          var sebelum = (st.rubrik[k] || []).length;
+          st.rubrik[k] = $$('input[type="checkbox"]', sec).filter(function (x) { return x.checked; }).map(function (x) { return +x.value; });
+          simpan(st);
+          var total = $$('input[type="checkbox"]', sec).length;
+          if (st.rubrik[k].length === total && sebelum < total) { toast('📋 Rubrik lengkap! Badge Juri Jujur terbuka'); konfeti(); }
+          perbaruiSemua();
+        });
+      });
+    });
+  }
+
   var sudahMulai = false;
   function mulai() {
     if (sudahMulai) return; sudahMulai = true;
     var s = baca();
-    if (data.modul) { catatHari(s); simpan(s); }
-    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); perbaruiSemua();
+    if (data.modul) { catatHari(s); s.terakhir = data.modul.nomor; simpan(s); }
+    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); pasangRubrik(); perbaruiSemua();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 })();

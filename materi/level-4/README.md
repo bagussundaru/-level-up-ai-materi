@@ -2,6 +2,8 @@
 
 **Untuk:** Developer dan power user  
 **Target modul:** developer
+**Prasyarat:** Lulus Level 3. Paham dasar folder, file, dan internet.  
+**Perangkat:** Laptop atau komputer (Windows, macOS, atau Linux), akun Google, akun GitHub.
 
 Membangun aplikasi web dengan Antigravity, meninjau hasil agent, dan membuat MCP server pertama.
 
@@ -18,3 +20,9 @@ Status tiap modul dilacak lewat issue berlabel `level-{lv}`.
 ## Peserta 13 sampai 17 tahun
 
 Jalur Claude hanya untuk 18 tahun ke atas. Batas umur Antigravity, Google AI Studio, dan GitHub belum diverifikasi, jadi jalur untuk peserta 13 sampai 17 tahun di level ini ditetapkan setelah batasnya dicek dan dicatat di `FAKTA-PRODUK.md`.
+
+## FAQ
+
+**Kenapa butuh laptop?** Antigravity adalah aplikasi coding yang dipasang di komputer.
+
+**Kapan terbit?** Modulnya sedang disusun. Pantau halaman Peta.

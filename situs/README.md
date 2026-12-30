@@ -20,7 +20,16 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 | `/peta` | Semua level dan modul, dengan tanda selesai |
 | `/modul/1-4` | Satu modul + kuis interaktif |
 | `/profil` | XP, streak, badge, jalur umur, kode pindah HP, hapus progres |
+| `/level/1` | Detail level: untuk siapa, prasyarat, perangkat minimal, total menit, silabus, FAQ (dari `materi/level-N/README.md`: baris `**Prasyarat:**`, `**Perangkat:**`, dan bagian `## FAQ` berisi paragraf `**Pertanyaan?** jawaban`) |
+| `/video-afiliasi` | Halaman pancingan dari `materi/khusus/video-afiliasi.md` (`tata: pancingan`): contoh prompt + jalur masuk ke modul (`jalur:` di frontmatter, berisi nomor modul atau id halaman khusus). Tanpa link afiliasi, produk, atau iklan, supaya tetap non-komersial (syarat Vercel Hobby) |
 | `/bikin-konten-gemini` | Halaman khusus dari `materi/khusus/`: bikin konten pakai Gemini dari HP (tema warna sendiri), tiap prompt punya tombol Salin |
+
+## Fitur belajar
+
+- **Ringkasan sebelum kuis:** bagian `## Ringkasan` otomatis dipindah tepat sebelum kuis.
+- **Rubrik misi:** bagian `## Rubrik misi` berisi `- [ ] ...` jadi ceklis yang disimpan di HP. Centang semua satu rubrik membuka badge Juri Jujur. Tidak perlu review manual.
+- **Ruang belajar di Profil:** lanjut dari modul terakhir yang dibuka, progres per level, dan riwayat kuis (skor terakhir, terbaik, jumlah coba, tanggal). Semua ikut di kode pindah HP.
+- **Modul 1.0:** pembuka singkat "cara belajar di sini".
 
 ## Aturan XP
 
