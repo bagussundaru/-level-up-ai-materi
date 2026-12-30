@@ -337,7 +337,7 @@ function homePage(course, aset, khusus = []) {
 <a class="tombol besar" id="tautan-lanjut" href="./peta">Buka modul</a>
 </div>
 </section>
-
+${pitaJalan(['Prompt jitu', 'Caption jualan', 'Cek fakta', 'Ide konten', 'Video dari HP', 'Agent pertamamu', 'Gratis'])}
 <ul class="strip-level" aria-label="Level kursus">${strip}</ul>
 
 ${pancingKartu}
@@ -511,7 +511,11 @@ ${next ? `<a class="tombol" href="./${next.id}">Lanjut ${next.nomor} →</a>` : 
 }
 
 // ---------- FAQ: paragraf "**Pertanyaan?** jawaban" jadi daftar buka-tutup ----------
-export function faqHtml(md) {
+export function pitaJalan(kata) {
+  const isi = kata.map((k) => `<span>${esc(k)}</span>`).join('<span class="titik">✦</span>');
+  return `<div class="pita-jalan" aria-hidden="true"><div class="pj-isi">${isi}<span class="titik">✦</span>${isi}<span class="titik">✦</span></div></div>`;
+}
+function faqHtml(md) {
   const items = md.split(/\n\s*\n/).map((b) => b.trim().replace(/\s*\n\s*/g, ' ')).map((b) => b.match(/^\*\*(.+?)\*\*\s*(.*)$/)).filter(Boolean);
   if (!items.length) return markdown(md);
   return `<div class="faq">${items.map((m) => `<details><summary>${inline(m[1])}</summary><p>${inline(m[2])}</p></details>`).join('')}</div>`;
@@ -595,6 +599,7 @@ ${isi}</section>`;
 </div>
 </div>
 </section>
+${pitaJalan(['Ide produk', 'Naskah 20 detik', 'Caption jujur', 'Cek klaim', 'Hook 3 detik', 'Rp0 untuk belajar'])}
 <article class="modul pancing">
 ${parts.join('\n')}
 <p class="kecil salin-status" role="status" aria-live="polite"></p>
