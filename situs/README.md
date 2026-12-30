@@ -11,6 +11,8 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 - Pindah HP: halaman Profil membuat kode `LUAI1.…` berisi progres saja (tanpa data pribadi). Kode dari HP lama ditempel di HP baru.
 - File di `materi/khusus/*.md` jadi halaman sendiri di akar situs (tanpa kuis dan XP). Blok kode di sana tampil sebagai prompt dengan tombol Salin. Gambar memakai `![alt](./gambar/nama.jpg)` dari `situs/src/gambar/`, file unduhan dari `situs/src/unduh/`.
 - Level tanpa modul (3 sampai 6) tampil sebagai "Segera hadir" dengan daftar judul dari `README.md` level itu.
+- Halaman khusus boleh punya `gratis:` dan `biaya:` di frontmatter. Keduanya tampil sebagai catatan di kartu beranda dan di atas halaman, supaya bagian berbayar terlihat sejak awal.
+- Bagian "Siapa di balik kelas ini" (beranda dan `/video-afiliasi`, lewat penanda `[[kepercayaan]]`) dibaca dari `materi/pengajar.md`. Kolom yang kosong tidak tampil. Cara mengisinya ada di bawah.
 
 ## Halaman
 
@@ -46,9 +48,20 @@ npx serve dist
 
 ## Pengaturan Vercel
 
-Semua pengaturan build ada di `vercel.json` (perintah build `node build.mjs`, folder hasil `dist`, tanpa install). Root Directory proyek tetap `situs`. Header `noindex` masih aktif sampai situs siap dicari orang.
+Semua pengaturan build ada di `vercel.json` (perintah build `node build.mjs`, folder hasil `dist`, tanpa install). Root Directory proyek tetap `situs`. Situs sudah terbuka untuk mesin pencari (`robots.txt` dan `sitemap.xml` dibuat saat build); hanya Profil dan 404 yang `noindex`.
 
 Paket Hobby hanya untuk penggunaan pribadi dan non-komersial menurut syarat Vercel. Kalau nanti ada penjualan atau sponsor, cek ulang paketnya.
+
+## Mengisi profil pengajar, contoh hasil, dan grup
+
+Buka `materi/pengajar.md`, isi kolom yang mau tampil, lalu merge seperti biasa:
+
+1. **Foto:** simpan JPG persegi (sekitar 300x300 px, di bawah 80 KB) di `situs/src/gambar/`, tulis nama filenya di `foto:`.
+2. **Nama, peran, cerita:** `nama:`, `peran:` (1 baris), `cerita:` (2 sampai 3 kalimat).
+3. **Contoh hasil:** video tegak milik sendiri (MP4, di bawah 3 MB) di `situs/src/video/`, tulis di `contoh_video:`. Sampul opsional di `contoh_poster:`, keterangan 1 kalimat di `contoh_keterangan:`. Video baru diunduh saat diputar, jadi halaman tetap ringan.
+4. **Grup belajar:** link undangan `https://chat.whatsapp.com/...` di `grup_wa:`. Link lain ditolak saat build (muncul peringatan, bagian grup tidak tampil).
+
+Tanpa isian apa pun, bagian ini tetap tampil dengan fakta yang pasti benar: dibuat oleh Digiterra8, materi terbuka di GitHub, fakta dicek ke halaman resmi, tanpa iklan. Tombol "Kirim ke teman" selalu ada (memakai menu bagikan HP, atau menyalin link).
 
 ## Batasan
 

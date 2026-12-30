@@ -5,10 +5,13 @@ label: "Kelas gratis · 18+"
 tata: pancingan
 jalur: "1.0, 1.3, 2.1, 2.2, 2.3, bikin-konten-gemini"
 diverifikasi: 2026-12-30
+gratis: "Jalur utama 100% gratis: naskah pakai Gemini gratis, rekam pakai kamera HP"
+biaya: "Bonus klip video AI butuh paket Google AI berbayar (opsional)"
 ---
 
 ## Jujur dulu sebelum mulai 🤝
 
+- **Jalur utamanya 100% gratis.** Naskah dan caption pakai Gemini versi gratis, videonya direkam pakai kamera HP. Cuma bonus klip video AI yang butuh paket Google AI berbayar, dan itu boleh dilewati.
 - **Tidak ada janji cuan.** Komisi tergantung program afiliasi, produknya, dan ada tidaknya pembeli. Video pertama yang sepi itu wajar.
 - **Khusus 18 tahun ke atas.** Program afiliasi umumnya meminta identitas sendiri, dan fitur video serta edit gambar di Gemini khusus 18+. Masih di bawah 18? Mulai dari [Level 1](./level/1) dulu, gratis dan aman.
 - **Promosikan barang yang benar-benar kamu pakai.** Orang lebih percaya cerita asli daripada kalimat iklan.
@@ -18,7 +21,7 @@ diverifikasi: 2026-12-30
 
 1. **Pilih produk yang kamu kenal.** Barang yang ada di rumah dan gampang diperagakan dalam 10 detik.
 2. **Tulis naskah dan caption bareng Gemini.** Versi gratis sudah cukup. Prompt-nya ada di bawah, tinggal salin.
-3. **Rekam pakai kamera HP.** Paling hemat dan paling dipercaya. Punya paket Google AI berbayar? Kamu juga bisa minta Gemini membuat klip video dari foto produk.
+3. **Rekam pakai kamera HP.** Gratis, paling hemat, dan paling dipercaya. (Kalau nanti punya paket Google AI berbayar, ada bonus klip video AI di bawah. Tidak wajib.)
 
 ## Coba sekarang: 4 prompt gratis
 
@@ -48,15 +51,17 @@ Buatkan 3 versi caption pendek (maksimal 3 kalimat) untuk video produk [nama pro
 Tolong cek caption atau naskah ini sebelum aku posting: [tempel teks]. Tandai kalimat yang terdengar seperti klaim berlebihan, janji hasil pasti, atau klaim obat (misalnya menyembuhkan, memutihkan, menghilangkan, dijamin, 100%). Usulkan pengganti yang lebih jujur. Kalau semua aman, bilang aman.
 ```
 
-## Bonus: klip video dari foto produk
+## Bonus opsional (berbayar): klip video dari foto produk
 
-Fitur ini butuh paket Google AI berbayar dan khusus 18+. Panjang klipnya 3 sampai 10 detik. Di aplikasi Gemini: buka **Menu**, pilih **Video**, unggah foto produk yang **tegak**, lalu tempel prompt ini.
+> 💳 **Bagian ini butuh paket Google AI berbayar.** Belum langganan? Lewati saja. Video dari kamera HP sudah cukup untuk mulai.
+
+Fitur ini juga khusus 18+. Panjang klipnya 3 sampai 10 detik. Di aplikasi Gemini: buka **Menu**, pilih **Video**, unggah foto produk yang **tegak**, lalu tempel prompt ini.
 
 ```
 Vertical 9:16 video, 8 seconds. The product from the photo slowly rotates on a light wooden table, soft morning light from a window. Keep the product exactly the same as the photo: same shape, color, and label text. 0-3s: close-up of the product. 3-6s: slow rotation showing the side. 6-8s: product faces the camera, a friendly voice says in Indonesian: "Aku pakai ini tiap hari. Cek link-nya di bawah ya." No music. Avoid: changing the label, extra text on screen, app logos, social media icons.
 ```
 
-Prompt lengkap untuk foto, video, spanduk, dan cerita audio ada di [Bikin Konten Pakai Gemini](./bikin-konten-gemini).
+Prompt lengkap untuk foto, video, spanduk, dan cerita audio ada di [Bikin Konten Pakai Gemini](./bikin-konten-gemini). Sebagian besar isinya juga butuh paket berbayar.
 
 ## Biar aman dan akunmu awet 🛡️
 
@@ -68,13 +73,17 @@ Prompt lengkap untuk foto, video, spanduk, dan cerita audio ada di [Bikin Konten
 
 ## Mau jago beneran? Ikuti jalurnya
 
-Video bagus lahir dari prompt yang jelas dan kebiasaan cek fakta. Enam langkah ini gratis, sekitar 50 menit, dan bisa dicicil dari HP.
+Video bagus lahir dari prompt yang jelas dan kebiasaan cek fakta. Lima langkah pertama gratis, sekitar 40 menit, dan bisa dicicil dari HP. Langkah ke-6 opsional karena butuh paket Google AI berbayar.
 
 [[jalur-belajar]]
 
+## Siapa di balik kelas ini 👋
+
+[[kepercayaan]]
+
 ## Pertanyaan yang sering muncul
 
-**Beneran gratis?** Belajarnya gratis dan tanpa akun di situs ini. Gemini versi gratis cukup untuk ide, naskah, dan caption. Yang berbayar hanya fitur video Gemini.
+**Beneran gratis?** Ya. Belajarnya gratis dan tanpa akun di situs ini. Gemini versi gratis cukup untuk ide, naskah, dan caption, dan videonya kamu rekam pakai kamera HP. Yang berbayar hanya bonus klip video AI dari Gemini, dan itu opsional.
 
 **Harus punya banyak followers?** Tergantung programnya. Ada program afiliasi yang tanpa minimal pengikut, ada yang punya syarat jumlah pengikut. Cek syarat resmi program yang mau kamu ikuti.
 
@@ -82,4 +91,3 @@ Video bagus lahir dari prompt yang jelas dan kebiasaan cek fakta. Enam langkah i
 
 **Progres belajarku disimpan di mana?** Di HP-mu saja. Tidak ada akun, formulir, atau pelacak. Ganti HP? Pakai kode pindah di [Profil](./profil).
 
-**Siapa yang bikin kelas ini?** Level Up AI by Digiterra8, kursus AI gratis untuk siapa saja yang mau belajar dari HP.

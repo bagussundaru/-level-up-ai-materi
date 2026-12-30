@@ -149,7 +149,7 @@
         info.classList.toggle('remaja', s.jalur === 'remaja');
       } else {
         var q = document.createElement('p');
-        q.textContent = 'Berapa umurmu? Claude.ai hanya untuk 18 tahun ke atas, umur 13 sampai 17 tahun belajar lewat Gemini.';
+        q.textContent = 'Berapa umurmu? Claude.ai hanya untuk 18 tahun ke atas, umur 13 sampai 17 tahun belajar lewat Gemini. Boleh dilewati, materinya tetap bisa dibaca.';
         info.appendChild(q);
         var w = document.createElement('div'); w.className = 'pilihan-jalur';
         [['remaja', 'Umurku 13 sampai 17'], ['dewasa', 'Umurku 18 ke atas']].forEach(function (o) {
@@ -339,6 +339,26 @@
   }
 
   // ---------- Tombol salin prompt (halaman khusus) ----------
+  // ---------- Kirim ke teman (Web Share, cadangan: salin link) ----------
+  function pasangBagikan() {
+    $$('[data-bagikan]').forEach(function (b) {
+      var wadah = b.closest('.kepercayaan') || document;
+      var status = wadah.querySelector('[data-bagikan-status]');
+      var url = location.origin + location.pathname;
+      var pesan = 'Aku lagi belajar AI gratis dari HP di Level Up AI. Yuk belajar bareng:';
+      b.hidden = false;
+      b.addEventListener('click', function () {
+        if (navigator.share) {
+          navigator.share({ title: document.title, text: pesan, url: url }).catch(function () {});
+          return;
+        }
+        var ok = function () { teks(status, 'Link disalin. Tempel di WhatsApp atau chat temanmu.'); };
+        var gagal = function () { teks(status, 'Salin link ini: ' + url); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(pesan + ' ' + url).then(ok, gagal);
+        else gagal();
+      });
+    });
+  }
   function pasangSalinPrompt() {
     var status = $('.salin-status');
     $$('.salin-prompt').forEach(function (b) {
@@ -469,16 +489,6 @@
   }
 
   // ---------- Gerak dan interaksi (ringan, menghormati pengaturan kurangi gerak) ----------
-  function hitungNaik(el, target, akhiran) {
-    var mulaiT = null, dur = 700;
-    function langkah(t) {
-      if (mulaiT === null) mulaiT = t;
-      var k = Math.min(1, (t - mulaiT) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = Math.round(target * e) + akhiran;
-      if (k < 1) requestAnimationFrame(langkah);
-    }
-    requestAnimationFrame(langkah);
-  }
   function pasangGerak() {
     $$('.tujuan, .bento, .strip-level').forEach(function (g) {
       Array.prototype.forEach.call(g.children, function (c, i) {
@@ -508,8 +518,8 @@
         es.forEach(function (e) {
           if (!e.isIntersecting) return;
           ioAngka.unobserve(e.target);
-          var m = /^(\d+)(.*)$/.exec(e.target.textContent.trim());
-          if (m && +m[1] > 1) hitungNaik(e.target, +m[1], m[2]);
+          // Angka asli sudah ada di HTML. Ini cuma efek pop kecil; angkanya tidak pernah diubah.
+          e.target.classList.add('pop');
         });
       }, { threshold: 0.6 });
       $$('.angka-besar').forEach(function (el) { ioAngka.observe(el); });
@@ -563,7 +573,7 @@
     if (sudahMulai) return; sudahMulai = true;
     var s = baca();
     if (data.modul) { catatHari(s); s.terakhir = data.modul.nomor; simpan(s); }
-    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); pasangRubrik(); pasangGerak(); perbaruiSemua();
+    pasangJalur(); pasangProfil(); pasangKuis(); pasangSalinPrompt(); pasangBagikan(); pasangRubrik(); pasangGerak(); perbaruiSemua();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 })();
