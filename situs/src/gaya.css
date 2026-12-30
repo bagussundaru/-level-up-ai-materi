@@ -109,9 +109,9 @@ th, td { border: 1px solid var(--garis); padding: .5rem; text-align: left; verti
 /* ---------- Beranda ---------- */
 .pahlawan { position: relative; padding: 1rem 0 .5rem; isolation: isolate; }
 .gumpal { position: absolute; z-index: -1; border-radius: 50%; pointer-events: none; opacity: .55; }
-.g1 { width: 16rem; height: 16rem; right: -5rem; top: -2rem; background: radial-gradient(circle, rgba(46, 107, 69, .55), transparent 65%); animation: melayang 9s ease-in-out infinite; }
-.g2 { width: 12rem; height: 12rem; left: -5rem; top: 9rem; background: radial-gradient(circle, rgba(13, 107, 110, .35), transparent 65%); animation: melayang 11s ease-in-out infinite reverse; }
-.g3 { width: 9rem; height: 9rem; right: 10%; top: 17rem; background: radial-gradient(circle, rgba(240, 180, 76, .3), transparent 65%); animation: melayang 13s ease-in-out infinite; }
+.g1 { width: 16rem; height: 16rem; right: -5rem; top: -2rem; background: radial-gradient(circle, rgba(13, 107, 110, .16), transparent 65%); animation: melayang 9s ease-in-out infinite; }
+.g2 { width: 12rem; height: 12rem; left: -5rem; top: 9rem; background: radial-gradient(circle, rgba(240, 180, 76, .26), transparent 65%); animation: melayang 11s ease-in-out infinite reverse; }
+.g3 { width: 9rem; height: 9rem; right: 10%; top: 17rem; background: radial-gradient(circle, rgba(181, 69, 42, .12), transparent 65%); animation: melayang 13s ease-in-out infinite; }
 .stiker { position: absolute; z-index: -1; font-size: 2rem; line-height: 1; animation: goyang-pelan 5s ease-in-out infinite; pointer-events: none; }
 .s1 { right: .25rem; top: 3.5rem; }
 .s2 { right: 3.5rem; top: .5rem; font-size: 1.5rem; animation-delay: -1.5s; }
@@ -465,7 +465,7 @@ h2[id], h3[id], section[id] { scroll-margin-top: 6.5rem; }
 }
 
 /* Pita teks berjalan. */
-.pita-jalan { overflow: hidden; margin: .5rem -1.25rem 1.25rem; padding: .625rem 0; background: var(--teks); color: var(--malam); transform: rotate(-1.2deg); border-block: 3px solid var(--mangga); }
+.pita-jalan { overflow: hidden; margin: .5rem -1rem 1.25rem; padding: .625rem 0; background: var(--teks); color: var(--malam); transform: rotate(-1.2deg); border-block: 3px solid var(--mangga); }
 .pj-isi { display: flex; gap: 1rem; width: max-content; font-weight: 800; font-size: .9375rem; white-space: nowrap; animation: pita-jalan 26s linear infinite; }
 .pj-isi .titik { color: var(--mangga); }
 .pita-jalan:hover .pj-isi { animation-play-state: paused; }
