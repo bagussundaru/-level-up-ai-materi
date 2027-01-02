@@ -369,8 +369,8 @@ ${kepercayaanHtml(pengajar)}
 </section>
 
 <section class="kartu privasi muncul" aria-labelledby="judul-privasi">
-<h2 id="judul-privasi">🔐 Datamu tetap di HP-mu</h2>
-<p>Tidak ada akun atau formulir. XP dan progres disimpan di browser HP ini. Kami hanya menghitung kunjungan secara anonim untuk tahu halaman mana yang paling membantu, tanpa data pribadi. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
+<h2 id="judul-privasi">🔐 Progresmu tetap di HP-mu</h2>
+<p>Tidak ada akun atau formulir. XP dan progres disimpan di browser HP ini. Untuk tahu halaman mana yang paling membantu, kami menghitung kunjungan lewat Vercel: halaman yang dibuka, asal link, perkiraan lokasi, dan jenis perangkat. Datanya anonim, tanpa nama atau data pribadi. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
 </section>`;
   return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body: `${body}\n</div>\n${berandaBawah({ course, esc })}`, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda', gaya: [aset.gayaBeranda], skrip: [aset.jsBeranda], gambarBagikan: 'gambar/bagikan-beranda.jpg' });
 }
@@ -384,7 +384,7 @@ ${levelCards(course, './')}`;
 
 function profilePage(course, aset) {
   const body = `<h1 class="judul-besar kecil-hp">Profil <span class="gradasi">kamu</span></h1>
-<p class="lead">Semua angka di sini hanya ada di HP ini. Kami tidak menyimpan apa pun di server.</p>
+<p class="lead">Semua angka di sini hanya ada di HP ini. Progresmu tidak kami simpan di server.</p>
 <section class="kartu muncul ruang" aria-labelledby="judul-ruang">
 <h2 id="judul-ruang">📍 Ruang belajarmu</h2>
 <div class="lanjut-ruang" id="ruang-lanjut">
