@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { berandaAtas, berandaBawah } from './beranda.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const MATERI = join(HERE, '..', 'materi');
@@ -232,7 +233,8 @@ function loadCourse() {
 
 // ---------- Halaman ----------
 const SITE = 'Level Up AI';
-function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '', indeks = true }) {
+const DOMAIN = 'https://level-up-ai-digiterra8.vercel.app';
+function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '', indeks = true, gaya = [], skrip = [], gambarBagikan = '' }) {
   const pre = depth ? '../'.repeat(depth) : './';
   const nav = [['', 'Beranda', 'beranda', '🏠'], ['peta', 'Peta', 'peta', '🗺️'], ['profil', 'Profil', 'profil', '🏆']]
     .map(([href, label, key, ik]) => `<a href="${pre}${href}"${aktif === key ? ' aria-current="page"' : ''}><span class="ikon" aria-hidden="true">${ik}</span><span>${label}</span></a>`).join('');
@@ -247,10 +249,10 @@ function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kel
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
-${indeks ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#F4ECDD">
+${gambarBagikan ? `<meta property="og:image" content="${DOMAIN}/${gambarBagikan}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}${indeks ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#F4ECDD">
 <link rel="icon" href="${pre}favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="${pre}manifest.webmanifest">
-<link rel="stylesheet" href="${pre}${aset.css}">
+<link rel="stylesheet" href="${pre}${aset.css}">${gaya.map((g) => `\n<link rel="stylesheet" href="${pre}${g}">`).join('')}${skrip.map((j) => `\n<script src="${pre}${j}" defer></script>`).join('')}
 <script src="${pre}${aset.js}" defer></script>
 </head>
 <body data-root="${pre}" class="${kelas}">
@@ -347,64 +349,8 @@ ${grup}<p class="kecil">Belajar berdua bikin lebih awet. Kirim halaman ini ke 1 
 }
 
 function homePage(course, aset, khusus = [], pengajar = {}) {
-  const pancing = khusus.filter((k) => k.tata === 'pancingan');
-  const pancingKartu = pancing.map((k) => `<section class="kartu pancing-kartu muncul" aria-labelledby="judul-p-${k.id}"><span class="pancing-ikon" aria-hidden="true">🎬</span><p class="label">Baru · ${esc(k.label)}</p><h2 id="judul-p-${k.id}">${esc(k.judul)}</h2><p>${esc(k.ringkas)}</p>${biayaHtml(k)}<p><a class="tombol" href="./${k.id}">Lihat caranya <span aria-hidden="true">→</span></a></p></section>`).join('\n');
-  const tujuan = [
-    ['🎬', 'Jualan dan konten', pancing[0] ? `./${pancing[0].id}` : './level/2', 'Video afiliasi, caption, foto produk'],
-    ['🎒', 'Sekolah dan kuliah', './level/1', 'Paham AI, aman, dan anti hoaks'],
-    ['💼', 'Kerja lebih cepat', './level/2', 'Prompt rapi, rangkum dokumen'],
-    ['💻', 'Jadi developer', './level/4', 'Bikin aplikasi dibantu AI · level lanjut, pakai laptop'],
-  ].map(([ik, j, href, ket]) => `<li><a class="ubin-tujuan" href="${href}"><span class="emoji" aria-hidden="true">${ik}</span><strong>${j}</strong><span class="kecil">${ket}</span></a></li>`).join('');
-  const khususKartu = khusus.filter((k) => k.tata !== 'pancingan').map((k) => `<section class="kartu khusus-kartu muncul" aria-labelledby="judul-k-${k.id}"><p class="label">${esc(k.label)}</p><h2 id="judul-k-${k.id}">${esc(k.judul)} 🌺</h2><p>${esc(k.ringkas)}</p>${biayaHtml(k)}<p><a class="tombol" href="./${k.id}">Lihat isinya <span aria-hidden="true">→</span></a></p></section>`).join('\n');
-  const tersedia = course.reduce((n, l) => n + l.modul.length, 0);
-  const pertama = course[0] && course[0].modul[0] ? course[0].modul[0].id : '';
-  const strip = course.map((l) => `<li><a class="chip-level${l.modul.length ? '' : ' kunci'}" href="./level/${l.no}"><span aria-hidden="true">${LEVEL_IKON[l.no] || '✨'}</span> <span>Lv ${l.no} · ${esc(l.nama)}</span></a></li>`).join('');
-  const body = `
-<section class="pahlawan">
-<div class="gumpal g1" aria-hidden="true"></div><div class="gumpal g2" aria-hidden="true"></div><div class="gumpal g3" aria-hidden="true"></div>
-<span class="stiker s1" aria-hidden="true">🤖</span><span class="stiker s2" aria-hidden="true">✨</span><span class="stiker s3" aria-hidden="true">🧠</span>
-<p class="chip-atas"><span aria-hidden="true">⚡</span> Gratis · Tanpa akun · Ringan di HP</p>
-<h1 class="judul-besar">Level up skill <span class="nowrap"><span class="gradasi">AI</span>-mu</span>, langsung dari HP.</h1>
-<p class="putar"><span class="sr-only">Belajar bikin caption, cek fakta, dan rangkum materi</span><span aria-hidden="true">Belajar</span> <span class="kata-putar" aria-hidden="true"><span>bikin caption</span><span>cek fakta</span><span>rangkum materi</span><span>bikin caption</span></span></p>
-<p class="lead">Pakai Gemini dan Claude versi gratis. Modul 8 sampai 10 menit, kuis seru, XP, dan badge. Mulai dari nol, nggak perlu jago teknologi.</p>
-<div class="aksi" id="aksi-awal">
-<a class="tombol besar" href="./modul/${pertama}">Gas mulai belajar <span aria-hidden="true">→</span></a>
-<a class="tombol garis" href="./peta">Lihat peta level</a>
-</div>
-<div class="kartu lanjut muncul" id="kartu-lanjut" hidden>
-<div class="lanjut-atas"><p class="label">Lanjut misi</p><p class="api" aria-label="Streak"><span aria-hidden="true">🔥</span> <span data-streak>0</span> hari</p></div>
-<p class="judul-lanjut" id="judul-lanjut"></p>
-<div class="xp-blok"><div class="xp-baris"><span>Level pemain <strong data-lvl>1</strong></span><span><span data-xp-sisa>0</span> XP lagi ke level berikutnya</span></div><div class="bar" aria-hidden="true"><span class="isi-bar" data-xp-bar></span></div></div>
-<a class="tombol besar" id="tautan-lanjut" href="./peta">Buka modul</a>
-</div>
-</section>
-${pitaJalan(['Prompt jitu', 'Caption jualan', 'Cek fakta', 'Ide konten', 'Video dari HP', 'Asisten AI sendiri', 'Gratis'])}
-<ul class="strip-level" aria-label="Level kursus">${strip}</ul>
-
-${pancingKartu}
-
-<section aria-labelledby="judul-tujuan" class="muncul">
-<h2 id="judul-tujuan">Mulai dari tujuanmu 🎯</h2>
-<ul class="tujuan">${tujuan}</ul>
-</section>
-
-<section class="bento" aria-label="Sekilas">
-<div class="ubin ubin-besar muncul"><span class="angka-besar">${tersedia}</span><span>modul siap dipelajari</span><span class="ubin-ikon" aria-hidden="true">📚</span></div>
-<div class="ubin ungu muncul"><span class="angka-besar">${course.length}</span><span>level, dari nol sampai pro</span></div>
-<div class="ubin kuning muncul"><span class="angka-besar">13+</span><span>boleh ikut mulai 13 tahun</span></div>
-<div class="ubin muncul"><span class="angka-besar">Rp0</span><span>gratis, tanpa iklan</span></div>
-</section>
-
-${khususKartu}
-<section aria-labelledby="judul-cara">
-<h2 id="judul-cara">Cara mainnya</h2>
-<ol class="langkah">
-<li class="muncul"><span class="nomor" aria-hidden="true">1</span><div><strong>Baca modul singkat.</strong> 8 sampai 10 menit, satu ide per bagian. Enak dibaca sambil rebahan.</div></li>
-<li class="muncul"><span class="nomor" aria-hidden="true">2</span><div><strong>Praktik di akun gratismu.</strong> Gemini untuk semua umur, Claude.ai kalau kamu 18+.</div></li>
-<li class="muncul"><span class="nomor" aria-hidden="true">3</span><div><strong>Taklukkan kuis, kumpulkan XP.</strong> Lulus kuis = modul selesai. Tamat satu level = badge baru.</div></li>
-</ol>
-</section>
-
+  const body = `${berandaAtas({ course, khusus, warn, esc, inline, biayaHtml })}
+<div class="dua">
 <section class="kartu muncul" aria-labelledby="judul-siapa">
 <h2 id="judul-siapa">Siapa di balik kelas ini 👋</h2>
 ${kepercayaanHtml(pengajar)}
@@ -425,7 +371,7 @@ ${kepercayaanHtml(pengajar)}
 <h2 id="judul-privasi">🔐 Datamu tetap di HP-mu</h2>
 <p>Tidak ada akun, formulir, atau pelacak. XP dan progres disimpan di browser HP ini. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
 </section>`;
-  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda' });
+  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body: `${body}\n</div>\n${berandaBawah({ course, esc })}`, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda', gaya: [aset.gayaBeranda], skrip: [aset.jsBeranda], gambarBagikan: 'gambar/bagikan-beranda.jpg' });
 }
 
 function mapPage(course, aset) {
@@ -710,10 +656,12 @@ export function build() {
   if (STRICT && warnings.length) { console.error(`Gagal (--strict): ${warnings.length} peringatan.`); process.exit(1); }
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, 'modul'), { recursive: true });
-  const aset = { css: hashName('gaya.css', 'css'), js: hashName('app.js', 'js') };
+  const aset = { css: hashName('gaya.css', 'css'), js: hashName('app.js', 'js'), gayaBeranda: hashName('beranda.css', 'css'), jsBeranda: hashName('beranda.js', 'js') };
   for (const f of ['favicon.svg', 'manifest.webmanifest']) copyFileSync(join(SRC, f), join(OUT, f));
   const khusus = loadKhusus();
   const pengajar = loadPengajar();
+  // Huruf judul beranda ikut folder aset/ supaya disimpan lama di browser. Ganti angka di nama filenya kalau isinya berubah.
+  for (const f of ['bricolage-1.woff2', 'OFL.txt']) copyFileSync(join(SRC, 'huruf', f), join(OUT, 'aset', f));
   for (const dir of ['gambar', 'unduh', 'video']) {
     const from = join(SRC, dir);
     if (!existsSync(from)) continue;
@@ -730,7 +678,6 @@ export function build() {
   let n = 0;
   for (const lv of course) lv.modul.forEach((_, i) => { writeFileSync(join(OUT, 'modul', `${lv.modul[i].id}.html`), modulePage(course, lv, i, aset)); n++; });
   // Peta situs dan robots.txt supaya halaman belajar bisa ditemukan mesin pencari. Profil dan 404 tidak diindeks.
-  const DOMAIN = 'https://level-up-ai-digiterra8.vercel.app';
   const jalur = ['/', '/peta', ...khusus.map((k) => `/${k.id}`), ...course.map((lv) => `/level/${lv.no}`)];
   for (const lv of course) for (const m of lv.modul) jalur.push(`/modul/${m.id}`);
   const urlset = jalur.map((u) => `  <url><loc>${DOMAIN}${u}</loc></url>`).join('\n');
