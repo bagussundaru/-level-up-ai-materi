@@ -254,6 +254,7 @@ ${gambarBagikan ? `<meta property="og:image" content="${DOMAIN}/${gambarBagikan}
 <link rel="manifest" href="${pre}manifest.webmanifest">
 <link rel="stylesheet" href="${pre}${aset.css}">${gaya.map((g) => `\n<link rel="stylesheet" href="${pre}${g}">`).join('')}${skrip.map((j) => `\n<script src="${pre}${j}" defer></script>`).join('')}
 <script src="${pre}${aset.js}" defer></script>
+<script src="/_vercel/insights/script.js" defer></script>
 </head>
 <body data-root="${pre}" class="${kelas}">
 <a class="lewati" href="#isi">Lewati ke isi</a>
@@ -268,7 +269,7 @@ ${gambarBagikan ? `<meta property="og:image" content="${DOMAIN}/${gambarBagikan}
 <main id="isi" tabindex="-1">
 ${body}
 </main>
-<footer class="bawah"><p>Level Up AI by Digiterra8 · Materi CC BY-SA 4.0 · Tanpa iklan, tanpa pelacak.</p></footer>
+<footer class="bawah"><p>Level Up AI by Digiterra8 · Materi CC BY-SA 4.0 · Tanpa iklan · Statistik kunjungan anonim, tanpa data pribadi.</p></footer>
 ${data ? `<script type="application/json" id="data-halaman">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
 </body>
 </html>
@@ -368,8 +369,8 @@ ${kepercayaanHtml(pengajar)}
 </section>
 
 <section class="kartu privasi muncul" aria-labelledby="judul-privasi">
-<h2 id="judul-privasi">🔐 Datamu tetap di HP-mu</h2>
-<p>Tidak ada akun, formulir, atau pelacak. XP dan progres disimpan di browser HP ini. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
+<h2 id="judul-privasi">🔐 Progresmu tetap di HP-mu</h2>
+<p>Tidak ada akun atau formulir. XP dan progres disimpan di browser HP ini. Untuk tahu halaman mana yang paling membantu, kami menghitung kunjungan lewat Vercel: halaman yang dibuka, asal link, perkiraan lokasi, dan jenis perangkat. Datanya anonim, tanpa nama atau data pribadi. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
 </section>`;
   return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body: `${body}\n</div>\n${berandaBawah({ course, esc })}`, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda', gaya: [aset.gayaBeranda], skrip: [aset.jsBeranda], gambarBagikan: 'gambar/bagikan-beranda.jpg' });
 }
@@ -383,7 +384,7 @@ ${levelCards(course, './')}`;
 
 function profilePage(course, aset) {
   const body = `<h1 class="judul-besar kecil-hp">Profil <span class="gradasi">kamu</span></h1>
-<p class="lead">Semua angka di sini hanya ada di HP ini. Kami tidak menyimpan apa pun di server.</p>
+<p class="lead">Semua angka di sini hanya ada di HP ini. Progresmu tidak kami simpan di server.</p>
 <section class="kartu muncul ruang" aria-labelledby="judul-ruang">
 <h2 id="judul-ruang">📍 Ruang belajarmu</h2>
 <div class="lanjut-ruang" id="ruang-lanjut">

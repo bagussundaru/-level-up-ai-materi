@@ -7,7 +7,8 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 - `build.mjs` membaca `materi/level-N/N.M-*.md`, lalu menulis HTML ke `situs/dist/`. Tanpa dependency, cukup Node 18 ke atas.
 - Kuis diambil dari bagian `## Kuis` tiap modul (format `a) ... b) ...` dan `**Kunci: x.**`). Lulus kalau benar minimal 60% soal.
 - Bagian `## Perlu dicek ulang` tidak ditampilkan ke peserta (catatan untuk penyusun).
-- Progres, XP, badge, streak, dan pilihan jalur umur disimpan di `localStorage` HP peserta. Tidak ada login, server, database, cookie, atau analitik.
+- Progres, XP, badge, streak, dan pilihan jalur umur disimpan di `localStorage` HP peserta. Tidak ada login, server, database, atau cookie.
+- Kunjungan dihitung anonim lewat Vercel Web Analytics (`/_vercel/insights/script.js`, satu baris di `page()` pada `build.mjs`). Kalau skrip ini dilepas atau diganti, perbarui juga teks privasi di footer, kartu privasi beranda, modul 1.0, dan halaman video afiliasi.
 - Pindah HP: halaman Profil membuat kode `LUAI1.…` berisi progres saja (tanpa data pribadi). Kode dari HP lama ditempel di HP baru.
 - File di `materi/khusus/*.md` jadi halaman sendiri di akar situs (tanpa kuis dan XP). Blok kode di sana tampil sebagai prompt dengan tombol Salin. Gambar memakai `![alt](./gambar/nama.jpg)` dari `situs/src/gambar/`, file unduhan dari `situs/src/unduh/`.
 - Level tanpa modul (3 sampai 6) tampil sebagai "Segera hadir" dengan daftar judul dari `README.md` level itu.
