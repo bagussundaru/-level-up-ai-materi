@@ -18,13 +18,20 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 
 | Alamat | Isi |
 |---|---|
-| `/` | Beranda: lanjutkan belajar, pilih jalur umur, cara belajar |
+| `/` | Beranda (landing page): pilihan tujuan yang mengganti judul, tombol, dan kartu prompt; tangga 6 level; satu soal pemanasan; halaman praktik; pilih jalur umur |
 | `/peta` | Semua level dan modul, dengan tanda selesai |
 | `/modul/1-4` | Satu modul + kuis interaktif |
 | `/profil` | XP, streak, badge, jalur umur, kode pindah HP, hapus progres |
 | `/level/1` | Detail level: untuk siapa, prasyarat, perangkat minimal, total menit, silabus, FAQ (dari `materi/level-N/README.md`: baris `**Prasyarat:**`, `**Perangkat:**`, dan bagian `## FAQ` berisi paragraf `**Pertanyaan?** jawaban`) |
 | `/video-afiliasi` | Halaman pancingan dari `materi/khusus/video-afiliasi.md` (`tata: pancingan`): contoh prompt + jalur masuk ke modul (`jalur:` di frontmatter, berisi nomor modul atau id halaman khusus). Tanpa link afiliasi, produk, atau iklan, supaya tetap non-komersial (syarat Vercel Hobby) |
 | `/bikin-konten-gemini` | Halaman khusus dari `materi/khusus/`: bikin konten pakai Gemini dari HP (tema warna sendiri), tiap prompt punya tombol Salin |
+
+## Beranda
+
+- Isinya dibuat di `beranda.mjs`, gayanya di `src/beranda.css`, interaksinya di `src/beranda.js`. Ketiganya hanya dipakai halaman depan, jadi mengubahnya tidak menyentuh halaman modul.
+- Jumlah modul, menit, contoh prompt, dan soal pemanasan diambil dari `materi/` saat build. Kalau modul sumbernya berubah sampai tidak ketemu, build menulis peringatan.
+- Jangan menambah testimoni, foto orang, atau jumlah peserta tanpa data asli.
+- Huruf judul: Bricolage Grotesque (lisensi SIL OFL 1.1, teksnya di `src/huruf/OFL.txt`), dipotong ke huruf Latin dasar supaya sekitar 20 KB dan dilayani dari situs sendiri.
 
 ## Fitur belajar
 
