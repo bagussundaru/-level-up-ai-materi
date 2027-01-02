@@ -6,6 +6,11 @@
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var gerak = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+  // ---------- Tinggi pita uji coba, dipakai gaya supaya hanya baris logo yang menempel ----------
+  var pita = $('.pita');
+  function ukurPita() { document.documentElement.style.setProperty('--tinggi-pita', pita.offsetHeight + 'px'); }
+  if (pita) { ukurPita(); window.addEventListener('resize', ukurPita, { passive: true }); }
+
   // ---------- Pilihan tujuan ----------
   var radio = $$('.rute input[type="radio"]'), kartu = $$('.prompt-kartu');
   function pilih(i, umumkan) {
@@ -24,6 +29,8 @@
       k.setAttribute('data-pos', String(pos));
       if (pos) k.setAttribute('aria-hidden', 'true'); else k.removeAttribute('aria-hidden');
     });
+    // Yang sudah pernah belajar melihat kartu "Lanjut misi", jadi tombol tujuan baru muncul setelah mereka memilih.
+    if (umumkan) $('#aksi-awal').hidden = false;
     if (umumkan) $('[data-rute-status]').textContent = 'Tombol mulai sekarang: ' + r.getAttribute('data-cta') + '. Contoh prompt ikut berganti.';
   }
   radio.forEach(function (r, i) { r.addEventListener('change', function () { pilih(i, true); }); });

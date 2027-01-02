@@ -31,6 +31,7 @@ Situs statis untuk kursus **Level Up AI by Digiterra8**, jalan di Vercel paket H
 - Isinya dibuat di `beranda.mjs`, gayanya di `src/beranda.css`, interaksinya di `src/beranda.js`. Ketiganya hanya dipakai halaman depan, jadi mengubahnya tidak menyentuh halaman modul.
 - Jumlah modul, menit, contoh prompt, dan soal pemanasan diambil dari `materi/` saat build. Kalau modul sumbernya berubah sampai tidak ketemu, build menulis peringatan.
 - Jangan menambah testimoni, foto orang, atau jumlah peserta tanpa data asli.
+- Gambar pratinjau saat link dibagikan (WhatsApp dan lainnya): `src/gambar/bagikan-beranda.jpg`, 1200x630 px. Buat ulang kalau judul beranda berubah.
 - Huruf judul: Bricolage Grotesque (lisensi SIL OFL 1.1, teksnya di `src/huruf/OFL.txt`), dipotong ke huruf Latin dasar supaya sekitar 20 KB dan dilayani dari situs sendiri.
 
 ## Fitur belajar

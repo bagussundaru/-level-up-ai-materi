@@ -233,7 +233,8 @@ function loadCourse() {
 
 // ---------- Halaman ----------
 const SITE = 'Level Up AI';
-function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '', indeks = true, gaya = [], skrip = [] }) {
+const DOMAIN = 'https://level-up-ai-digiterra8.vercel.app';
+function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kelas = '', indeks = true, gaya = [], skrip = [], gambarBagikan = '' }) {
   const pre = depth ? '../'.repeat(depth) : './';
   const nav = [['', 'Beranda', 'beranda', '🏠'], ['peta', 'Peta', 'peta', '🗺️'], ['profil', 'Profil', 'profil', '🏆']]
     .map(([href, label, key, ik]) => `<a href="${pre}${href}"${aktif === key ? ' aria-current="page"' : ''}><span class="ikon" aria-hidden="true">${ik}</span><span>${label}</span></a>`).join('');
@@ -248,7 +249,7 @@ function page({ title, desc, body, aset, depth = 0, aktif = '', data = null, kel
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="id_ID">
-${indeks ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#F4ECDD">
+${gambarBagikan ? `<meta property="og:image" content="${DOMAIN}/${gambarBagikan}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n` : ''}${indeks ? '' : '<meta name="robots" content="noindex">\n'}<meta name="theme-color" content="#F4ECDD">
 <link rel="icon" href="${pre}favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="${pre}manifest.webmanifest">
 <link rel="stylesheet" href="${pre}${aset.css}">${gaya.map((g) => `\n<link rel="stylesheet" href="${pre}${g}">`).join('')}${skrip.map((j) => `\n<script src="${pre}${j}" defer></script>`).join('')}
@@ -370,7 +371,7 @@ ${kepercayaanHtml(pengajar)}
 <h2 id="judul-privasi">🔐 Datamu tetap di HP-mu</h2>
 <p>Tidak ada akun, formulir, atau pelacak. XP dan progres disimpan di browser HP ini. Ganti HP? Pakai kode pindah di <a href="./profil">Profil</a>.</p>
 </section>`;
-  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body: `${body}\n</div>\n${berandaBawah({ course, esc })}`, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda', gaya: [aset.gayaBeranda], skrip: [aset.jsBeranda] });
+  return page({ title: `${SITE} by Digiterra8: belajar AI gratis`, desc: 'Kursus AI gratis tentang Claude, Gemini, dan Antigravity. Ringan di HP, tanpa akun.', body: `${body}\n</div>\n${berandaBawah({ course, esc })}`, aset, aktif: 'beranda', data: { kursus: courseIndex(course) }, kelas: 'hal-beranda', gaya: [aset.gayaBeranda], skrip: [aset.jsBeranda], gambarBagikan: 'gambar/bagikan-beranda.jpg' });
 }
 
 function mapPage(course, aset) {
@@ -677,7 +678,6 @@ export function build() {
   let n = 0;
   for (const lv of course) lv.modul.forEach((_, i) => { writeFileSync(join(OUT, 'modul', `${lv.modul[i].id}.html`), modulePage(course, lv, i, aset)); n++; });
   // Peta situs dan robots.txt supaya halaman belajar bisa ditemukan mesin pencari. Profil dan 404 tidak diindeks.
-  const DOMAIN = 'https://level-up-ai-digiterra8.vercel.app';
   const jalur = ['/', '/peta', ...khusus.map((k) => `/${k.id}`), ...course.map((lv) => `/level/${lv.no}`)];
   for (const lv of course) for (const m of lv.modul) jalur.push(`/modul/${m.id}`);
   const urlset = jalur.map((u) => `  <url><loc>${DOMAIN}${u}</loc></url>`).join('\n');
